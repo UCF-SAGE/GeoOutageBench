@@ -15,6 +15,24 @@ The repository contains:
 - Utilities for preparing NL2SPARQL prediction files and maintaining the
   benchmark JSON.
 
+## Online Sandbox
+
+You can explore GeoOutageBench without a local setup at
+**[geo-resilience.com](https://geo-resilience.com)**. The GeoResilience Sandbox
+is a hosted companion to this repository where you can:
+
+- Query the GeoOutage knowledge graph with a live SPARQL editor.
+- Run the three GeoOutageBench tasks against your own NL2SPARQL predictions and
+  view the scored metrics in a dashboard.
+- Download the benchmark assets (NL2SPARQL prompt, prediction template, allowed
+  terms, and questions JSON).
+- Browse the ontology and explore the multimodal outage imagery
+  (nighttime-light images and outage maps) by county and date.
+
+> **Note:** The external links, references, and data/source/TTL downloads are
+> available now. Full functionality for the live components (SPARQL editor,
+> benchmark runner, and multimodal viewer) will be up soon!
+
 ## Repository Layout
 
 ```text
