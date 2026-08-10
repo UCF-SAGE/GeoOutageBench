@@ -6,7 +6,7 @@ import os
 from rdflib import Graph, Namespace, URIRef
 from rdflib.namespace import RDF, RDFS, XSD
 
-Goo = Namespace("https://ucf-henat.github.io/GeoOutageOnto/#")
+Goo = Namespace("https://purl.archive.org/geooutageonto/#")
 Gokg = Namespace("http://example.org/resource#")
 Ma = Namespace("http://www.w3.org/ns/ma-ont#")
 Mds = Namespace("https://cwrusdle.bitbucket.io/mds/")

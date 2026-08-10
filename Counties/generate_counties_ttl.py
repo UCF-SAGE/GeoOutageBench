@@ -17,7 +17,7 @@ except ModuleNotFoundError:
     from utils.polygon_to_hash import polygon_to_geohash
 
 # Define namespaces
-GOO = Namespace("https://ucf-henat.github.io/GeoOutageOnto/#")
+GOO = Namespace("https://purl.archive.org/geooutageonto/#")
 GOKG = Namespace("http://example.org/resource#")
 DBR = Namespace("https://dbpedia.org/page/")
 WD = Namespace("https://www.wikidata.org/wiki/")

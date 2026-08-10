@@ -11,7 +11,7 @@ from rdflib import Graph, Literal, Namespace, URIRef
 from rdflib.namespace import RDF, RDFS, XSD
 
 
-Goo = Namespace("https://ucf-henat.github.io/GeoOutageOnto/#")
+Goo = Namespace("https://purl.archive.org/geooutageonto/#")
 Gokg = Namespace("http://example.org/resource#")
 Schema = Namespace("http://schema.org/")
 

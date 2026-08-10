@@ -14,7 +14,7 @@ except ModuleNotFoundError:
     from HURDAT.hurdat_lookup import search_hurdat
 
 # Define and bind namespaces
-Goo    = Namespace("https://ucf-henat.github.io/GeoOutageOnto/#")
+Goo    = Namespace("https://purl.archive.org/geooutageonto/#")
 Gokg   = Namespace("http://example.org/resource#")
 Schema = Namespace("http://schema.org/")
 

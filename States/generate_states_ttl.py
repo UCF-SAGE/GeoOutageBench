@@ -13,7 +13,7 @@ COUNTIES_DIR = Path(__file__).resolve().parents[1] / "Counties"
 sys.path.insert(0, str(COUNTIES_DIR))
 
 
-GOO = Namespace("https://ucf-henat.github.io/GeoOutageOnto/#")
+GOO = Namespace("https://purl.archive.org/geooutageonto/#")
 GOKG = Namespace("http://example.org/resource#")
 DBR = Namespace("https://dbpedia.org/page/")
 WD = Namespace("https://www.wikidata.org/wiki/")

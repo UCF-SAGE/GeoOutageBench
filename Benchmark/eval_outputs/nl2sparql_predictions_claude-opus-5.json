@@ -1,0 +1,1072 @@
+{
+  "benchmark": "/mnt/c/users/edfra/code/work/GeoResilienceKG/GeoResilience/Benchmark/geooutagebench_questions.json",
+  "mode": "blank",
+  "predictions": [
+    {
+      "qid": 1000000,
+      "question": "Which counties have the highest number of customer outages reported at one time?",
+      "template_id": "T001",
+      "template_family": "outage_ranking_by_jurisdiction",
+      "primary_category": "Spatial containment",
+      "spatiotemporal_axis": "spatial",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel (MAX(?numOutages) AS ?peakOutages)\nWHERE {\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:numberOfOutages ?numOutages .\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nGROUP BY ?county ?countyLabel\nORDER BY DESC(?peakOutages)\nLIMIT 10",
+      "sparql_interpretations": [
+        {
+          "label": "Peak single outage snapshot per county",
+          "ambiguity_dimensions": [
+            "semantic"
+          ],
+          "rationale": "\"At one time\" is read as the largest value carried by any single EAGLE-I snapshot record for the county.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel (MAX(?numOutages) AS ?peakOutages)\nWHERE {\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:numberOfOutages ?numOutages .\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nGROUP BY ?county ?countyLabel\nORDER BY DESC(?peakOutages)\nLIMIT 10"
+        },
+        {
+          "label": "Largest county total summed across records sharing one timestamp",
+          "ambiguity_dimensions": [
+            "semantic",
+            "temporal"
+          ],
+          "rationale": "\"At one time\" can instead mean the total outages a county had at a single recorded timestamp, summing any co-timestamped records.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel ?date (SUM(?numOutages) AS ?simultaneousOutages)\nWHERE {\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nGROUP BY ?county ?countyLabel ?date\nORDER BY DESC(?simultaneousOutages)\nLIMIT 10"
+        }
+      ]
+    },
+    {
+      "qid": 1000001,
+      "question": "Which ten customer outage records were the highest?",
+      "template_id": "T001",
+      "template_family": "outage_ranking_by_jurisdiction",
+      "primary_category": "Spatial containment",
+      "spatiotemporal_axis": "spatial",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?rec ?county ?countyLabel ?date ?numOutages\nWHERE {\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nORDER BY DESC(?numOutages)\nLIMIT 10",
+      "sparql_interpretations": []
+    },
+    {
+      "qid": 1000002,
+      "question": "Which customer outage records were recorded in the calendar year after 2021?",
+      "template_id": "T002",
+      "template_family": "temporal_interval_filter",
+      "primary_category": "Temporal interval",
+      "spatiotemporal_axis": "temporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?rec ?county ?countyLabel ?date ?numOutages\nWHERE {\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (?date >= \"2022-01-01T00:00:00Z\"^^xsd:dateTime && ?date < \"2023-01-01T00:00:00Z\"^^xsd:dateTime)\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nORDER BY ?date\nLIMIT 10",
+      "sparql_interpretations": [
+        {
+          "label": "Calendar year 2022 only",
+          "ambiguity_dimensions": [
+            "temporal"
+          ],
+          "rationale": "The most literal reading of \"the calendar year after 2021\" is the single calendar year 2022.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?rec ?county ?countyLabel ?date ?numOutages\nWHERE {\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (?date >= \"2022-01-01T00:00:00Z\"^^xsd:dateTime && ?date < \"2023-01-01T00:00:00Z\"^^xsd:dateTime)\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nORDER BY ?date\nLIMIT 10"
+        },
+        {
+          "label": "Any record dated after the end of 2021",
+          "ambiguity_dimensions": [
+            "temporal"
+          ],
+          "rationale": "The phrase can also be read as an open-ended window covering every record recorded later than calendar year 2021.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?rec ?county ?countyLabel ?date ?numOutages\nWHERE {\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (?date >= \"2022-01-01T00:00:00Z\"^^xsd:dateTime)\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nORDER BY ?date\nLIMIT 10"
+        }
+      ]
+    },
+    {
+      "qid": 1000003,
+      "question": "Which nighttime-light images cover the Orlando-area county in 2025?",
+      "template_id": "T002",
+      "template_family": "temporal_interval_filter",
+      "primary_category": "Multimodal evidence",
+      "spatiotemporal_axis": "spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?image ?county ?countyLabel ?acqDateTime\nWHERE {\n  ?county goo:fipsCode \"12095\" .\n  ?image a goo:NTLImage ;\n         goo:representsCounty ?county ;\n         goo:acquisitionDateTime ?acqDateTime .\n  FILTER (?acqDateTime >= \"2025-01-01T00:00:00Z\"^^xsd:dateTime && ?acqDateTime < \"2026-01-01T00:00:00Z\"^^xsd:dateTime)\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nORDER BY ?acqDateTime\nLIMIT 10",
+      "sparql_interpretations": [
+        {
+          "label": "Orange County (FIPS 12095) only",
+          "ambiguity_dimensions": [
+            "spatial"
+          ],
+          "rationale": "Orlando sits in Orange County, so the most literal resolution of \"the Orlando-area county\" is the single county FIPS 12095.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?image ?county ?countyLabel ?acqDateTime\nWHERE {\n  ?county goo:fipsCode \"12095\" .\n  ?image a goo:NTLImage ;\n         goo:representsCounty ?county ;\n         goo:acquisitionDateTime ?acqDateTime .\n  FILTER (?acqDateTime >= \"2025-01-01T00:00:00Z\"^^xsd:dateTime && ?acqDateTime < \"2026-01-01T00:00:00Z\"^^xsd:dateTime)\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nORDER BY ?acqDateTime\nLIMIT 10"
+        },
+        {
+          "label": "Orange County plus its adjacent counties",
+          "ambiguity_dimensions": [
+            "spatial"
+          ],
+          "rationale": "\"Orlando-area\" can denote the surrounding metro, expanded here through goo:neighboringCounties from Orange County.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?image ?county ?countyLabel ?acqDateTime\nWHERE {\n  ?orange goo:fipsCode \"12095\" .\n  ?orange goo:neighboringCounties? ?county .\n  ?image a goo:NTLImage ;\n         goo:representsCounty ?county ;\n         goo:acquisitionDateTime ?acqDateTime .\n  FILTER (?acqDateTime >= \"2025-01-01T00:00:00Z\"^^xsd:dateTime && ?acqDateTime < \"2026-01-01T00:00:00Z\"^^xsd:dateTime)\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nORDER BY ?acqDateTime\nLIMIT 10"
+        }
+      ]
+    },
+    {
+      "qid": 1000004,
+      "question": "Which jurisdiction is represented by the customer record with FIPS code 12075 and on the 15th of August 2017 at 8:15 PM?",
+      "template_id": "T003",
+      "template_family": "single_entity_property_lookup",
+      "primary_category": "Spatial containment",
+      "spatiotemporal_axis": "spatial",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel ?rec ?date\nWHERE {\n  ?county goo:fipsCode \"12075\" .\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date .\n  FILTER (?date >= \"2017-08-15T20:15:00Z\"^^xsd:dateTime && ?date < \"2017-08-15T20:16:00Z\"^^xsd:dateTime)\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nLIMIT 1",
+      "sparql_interpretations": []
+    },
+    {
+      "qid": 1000005,
+      "question": "Which county is represented by the nighttime-light image recorded for FIPS code 12031 on the 21st of September 2020?",
+      "template_id": "T003",
+      "template_family": "single_entity_property_lookup",
+      "primary_category": "Multimodal evidence",
+      "spatiotemporal_axis": "spatial",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel ?image ?acqDateTime\nWHERE {\n  ?county goo:fipsCode \"12031\" .\n  ?image a goo:NTLImage ;\n         goo:representsCounty ?county ;\n         goo:acquisitionDateTime ?acqDateTime .\n  FILTER (?acqDateTime >= \"2020-09-21T00:00:00Z\"^^xsd:dateTime && ?acqDateTime < \"2020-09-22T00:00:00Z\"^^xsd:dateTime)\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nLIMIT 1",
+      "sparql_interpretations": []
+    },
+    {
+      "qid": 1000006,
+      "question": "Which jurisdiction is represented by the first alphabetical order county in Florida on the 10th of the 3rd month in the last year of the 2010s?",
+      "template_id": "T003",
+      "template_family": "single_entity_property_lookup",
+      "primary_category": "Multimodal evidence",
+      "spatiotemporal_axis": "spatial",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel ?rec ?date ?numOutages\nWHERE {\n  ?state goo:statePostalCode \"FL\" .\n  ?county a goo:County ;\n          rdfs:label ?countyLabel ;\n          goo:locatedInState ?state .\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (?date >= \"2019-03-10T00:00:00Z\"^^xsd:dateTime && ?date < \"2019-03-11T00:00:00Z\"^^xsd:dateTime)\n}\nORDER BY ?countyLabel ?date\nLIMIT 1",
+      "sparql_interpretations": [
+        {
+          "label": "Last year of the 2010s read as 2019",
+          "ambiguity_dimensions": [
+            "temporal"
+          ],
+          "rationale": "Under the common decade convention the 2010s run 2010-2019, making 10 March 2019 the target date.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel ?rec ?date ?numOutages\nWHERE {\n  ?state goo:statePostalCode \"FL\" .\n  ?county a goo:County ;\n          rdfs:label ?countyLabel ;\n          goo:locatedInState ?state .\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (?date >= \"2019-03-10T00:00:00Z\"^^xsd:dateTime && ?date < \"2019-03-11T00:00:00Z\"^^xsd:dateTime)\n}\nORDER BY ?countyLabel ?date\nLIMIT 1"
+        },
+        {
+          "label": "Last year of the 2010s read as 2020",
+          "ambiguity_dimensions": [
+            "temporal"
+          ],
+          "rationale": "Under the strict ordinal convention the decade spans 2011-2020, which moves the target date to 10 March 2020.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel ?rec ?date ?numOutages\nWHERE {\n  ?state goo:statePostalCode \"FL\" .\n  ?county a goo:County ;\n          rdfs:label ?countyLabel ;\n          goo:locatedInState ?state .\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (?date >= \"2020-03-10T00:00:00Z\"^^xsd:dateTime && ?date < \"2020-03-11T00:00:00Z\"^^xsd:dateTime)\n}\nORDER BY ?countyLabel ?date\nLIMIT 1"
+        }
+      ]
+    },
+    {
+      "qid": 1000007,
+      "question": "When was this outage record recorded?",
+      "template_id": "T003",
+      "template_family": "single_entity_property_lookup",
+      "primary_category": "Temporal interval",
+      "spatiotemporal_axis": "temporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?rec ?county ?date\nWHERE {\n  ?rec a goo:CustomerOutageRecord ;\n       goo:recordDateTime ?date .\n  OPTIONAL { ?rec goo:representsCounty ?county }\n}\nLIMIT 1",
+      "sparql_interpretations": []
+    },
+    {
+      "qid": 1000008,
+      "question": "How many outages were recorded in the customer outage record for the Florida county with the seat in Bronson, on August 15, 2017 at 20:15?",
+      "template_id": "T003",
+      "template_family": "single_entity_property_lookup",
+      "primary_category": "Temporal interval",
+      "spatiotemporal_axis": "temporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel ?date ?numOutages\nWHERE {\n  ?county goo:fipsCode \"12075\" .\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (?date >= \"2017-08-15T20:15:00Z\"^^xsd:dateTime && ?date < \"2017-08-15T20:16:00Z\"^^xsd:dateTime)\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nLIMIT 1",
+      "sparql_interpretations": []
+    },
+    {
+      "qid": 1000009,
+      "question": "Which nighttime-light scene corresponds to the customer outage record for the Florida county with the seat in Bronson, on August 15, 2017 at 20:15?",
+      "template_id": "T004",
+      "template_family": "multimodal_correspondence",
+      "primary_category": "Multimodal evidence",
+      "spatiotemporal_axis": "spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?image ?acqDateTime ?rec ?date ?numOutages\nWHERE {\n  ?county goo:fipsCode \"12075\" .\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (?date >= \"2017-08-15T20:15:00Z\"^^xsd:dateTime && ?date < \"2017-08-15T20:16:00Z\"^^xsd:dateTime)\n  ?image a goo:NTLImage ;\n         goo:representsCounty ?county ;\n         goo:acquisitionDateTime ?acqDateTime .\n  FILTER (SUBSTR(STR(?acqDateTime), 1, 10) = SUBSTR(STR(?date), 1, 10))\n}\nORDER BY ?acqDateTime\nLIMIT 1",
+      "sparql_interpretations": [
+        {
+          "label": "Same calendar day correspondence",
+          "ambiguity_dimensions": [
+            "temporal"
+          ],
+          "rationale": "The NTL overpass and the EAGLE-I snapshot are matched when they fall on the same calendar day.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?image ?acqDateTime ?rec ?date ?numOutages\nWHERE {\n  ?county goo:fipsCode \"12075\" .\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (?date >= \"2017-08-15T20:15:00Z\"^^xsd:dateTime && ?date < \"2017-08-15T20:16:00Z\"^^xsd:dateTime)\n  ?image a goo:NTLImage ;\n         goo:representsCounty ?county ;\n         goo:acquisitionDateTime ?acqDateTime .\n  FILTER (SUBSTR(STR(?acqDateTime), 1, 10) = SUBSTR(STR(?date), 1, 10))\n}\nORDER BY ?acqDateTime\nLIMIT 1"
+        },
+        {
+          "label": "Nearest overpass within a three-hour window",
+          "ambiguity_dimensions": [
+            "temporal"
+          ],
+          "rationale": "\"Corresponds to\" can require near-simultaneity, matching the scene acquired closest in time to the 20:15 snapshot.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?image ?acqDateTime ?rec ?date ?numOutages\nWHERE {\n  ?county goo:fipsCode \"12075\" .\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (?date >= \"2017-08-15T20:15:00Z\"^^xsd:dateTime && ?date < \"2017-08-15T20:16:00Z\"^^xsd:dateTime)\n  ?image a goo:NTLImage ;\n         goo:representsCounty ?county ;\n         goo:acquisitionDateTime ?acqDateTime .\n  FILTER (?acqDateTime >= ?date - \"PT3H\"^^xsd:dayTimeDuration && ?acqDateTime <= ?date + \"PT3H\"^^xsd:dayTimeDuration)\n}\nORDER BY ?acqDateTime\nLIMIT 1"
+        }
+      ]
+    },
+    {
+      "qid": 1000010,
+      "question": "Which outage map corresponds to the customer outage record for the Florida county with the largest city being Williston, on August 15, 2017 at 20:15?",
+      "template_id": "T004",
+      "template_family": "multimodal_correspondence",
+      "primary_category": "Multimodal evidence",
+      "spatiotemporal_axis": "spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?map ?image ?acqDateTime ?rec ?date ?numOutages\nWHERE {\n  ?county goo:fipsCode \"12075\" .\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (?date >= \"2017-08-15T20:15:00Z\"^^xsd:dateTime && ?date < \"2017-08-15T20:16:00Z\"^^xsd:dateTime)\n  ?image a goo:NTLImage ;\n         goo:representsCounty ?county ;\n         goo:acquisitionDateTime ?acqDateTime ;\n         goo:hasOutageMap ?map .\n  FILTER (SUBSTR(STR(?acqDateTime), 1, 10) = SUBSTR(STR(?date), 1, 10))\n}\nORDER BY ?acqDateTime\nLIMIT 1",
+      "sparql_interpretations": [
+        {
+          "label": "Outage map reached through the same-day NTL scene",
+          "ambiguity_dimensions": [
+            "semantic",
+            "temporal"
+          ],
+          "rationale": "The map is tied to the record by way of the NTL image acquired for that county on the same calendar day.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?map ?image ?acqDateTime ?rec ?date ?numOutages\nWHERE {\n  ?county goo:fipsCode \"12075\" .\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (?date >= \"2017-08-15T20:15:00Z\"^^xsd:dateTime && ?date < \"2017-08-15T20:16:00Z\"^^xsd:dateTime)\n  ?image a goo:NTLImage ;\n         goo:representsCounty ?county ;\n         goo:acquisitionDateTime ?acqDateTime ;\n         goo:hasOutageMap ?map .\n  FILTER (SUBSTR(STR(?acqDateTime), 1, 10) = SUBSTR(STR(?date), 1, 10))\n}\nORDER BY ?acqDateTime\nLIMIT 1"
+        },
+        {
+          "label": "Outage map attached directly to the county for that day",
+          "ambiguity_dimensions": [
+            "semantic"
+          ],
+          "rationale": "goo:OutageMap is itself county-scoped, so the map can be selected directly by county without traversing the NTL image.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?map ?rec ?date ?numOutages\nWHERE {\n  ?county goo:fipsCode \"12075\" .\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (?date >= \"2017-08-15T20:15:00Z\"^^xsd:dateTime && ?date < \"2017-08-15T20:16:00Z\"^^xsd:dateTime)\n  ?map a goo:OutageMap ;\n       goo:representsCounty ?county .\n}\nLIMIT 1"
+        }
+      ]
+    },
+    {
+      "qid": 1000011,
+      "question": "Which severity prediction map was derived from the nighttime-light scene for Jacksonville's county in 2020, the 21st night of September?",
+      "template_id": "T003",
+      "template_family": "single_entity_property_lookup",
+      "primary_category": "Multimodal evidence",
+      "spatiotemporal_axis": "non_spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?map ?image ?acqDateTime\nWHERE {\n  ?county goo:fipsCode \"12031\" .\n  ?image a goo:NTLImage ;\n         goo:representsCounty ?county ;\n         goo:acquisitionDateTime ?acqDateTime ;\n         goo:hasOutageMap ?map .\n  FILTER (?acqDateTime >= \"2020-09-21T00:00:00Z\"^^xsd:dateTime && ?acqDateTime < \"2020-09-22T00:00:00Z\"^^xsd:dateTime)\n}\nORDER BY ?acqDateTime\nLIMIT 1",
+      "sparql_interpretations": [
+        {
+          "label": "Calendar day of 21 September 2020",
+          "ambiguity_dimensions": [
+            "temporal"
+          ],
+          "rationale": "The date is read as the whole calendar day of 21 September 2020.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?map ?image ?acqDateTime\nWHERE {\n  ?county goo:fipsCode \"12031\" .\n  ?image a goo:NTLImage ;\n         goo:representsCounty ?county ;\n         goo:acquisitionDateTime ?acqDateTime ;\n         goo:hasOutageMap ?map .\n  FILTER (?acqDateTime >= \"2020-09-21T00:00:00Z\"^^xsd:dateTime && ?acqDateTime < \"2020-09-22T00:00:00Z\"^^xsd:dateTime)\n}\nORDER BY ?acqDateTime\nLIMIT 1"
+        },
+        {
+          "label": "Overnight window from the evening of 21 September into 22 September",
+          "ambiguity_dimensions": [
+            "temporal"
+          ],
+          "rationale": "\"The 21st night\" can denote the night spanning the evening of 21 September through the early hours of 22 September, which is when VIIRS nighttime overpasses fall.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?map ?image ?acqDateTime\nWHERE {\n  ?county goo:fipsCode \"12031\" .\n  ?image a goo:NTLImage ;\n         goo:representsCounty ?county ;\n         goo:acquisitionDateTime ?acqDateTime ;\n         goo:hasOutageMap ?map .\n  FILTER (?acqDateTime >= \"2020-09-21T18:00:00Z\"^^xsd:dateTime && ?acqDateTime < \"2020-09-22T06:00:00Z\"^^xsd:dateTime)\n}\nORDER BY ?acqDateTime\nLIMIT 1"
+        }
+      ]
+    },
+    {
+      "qid": 1000012,
+      "question": "Which satellite captured any random NTL image?",
+      "template_id": "T003",
+      "template_family": "single_entity_property_lookup",
+      "primary_category": "Multimodal evidence",
+      "spatiotemporal_axis": "non_spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?image ?satellite ?satelliteLabel\nWHERE {\n  ?image a goo:NTLImage ;\n         goo:fromSatellite ?satellite .\n  OPTIONAL { ?satellite rdfs:label ?satelliteLabel }\n}\nLIMIT 1",
+      "sparql_interpretations": []
+    },
+    {
+      "qid": 1000013,
+      "question": "Which sensor captured any random NTL image?",
+      "template_id": "T003",
+      "template_family": "single_entity_property_lookup",
+      "primary_category": "Multimodal evidence",
+      "spatiotemporal_axis": "non_spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?image ?sensor ?sensorLabel\nWHERE {\n  ?image a goo:NTLImage ;\n         goo:fromSensor ?sensor .\n  OPTIONAL { ?sensor rdfs:label ?sensorLabel }\n}\nLIMIT 1",
+      "sparql_interpretations": []
+    },
+    {
+      "qid": 1000014,
+      "question": "During the Hurricane Ian disruption period, which outage records for the southwest Florida county centered on Fort Myers were above 100?",
+      "template_id": "T005",
+      "template_family": "event_window_outage_threshold",
+      "primary_category": "Temporal interval",
+      "spatiotemporal_axis": "spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?rec ?date ?numOutages\nWHERE {\n  ?hurricane a goo:HurricaneEventRecord ;\n             rdfs:label ?hurricaneLabel ;\n             goo:eventStartTime ?ianStart ;\n             goo:eventEndTime ?ianEnd .\n  FILTER (CONTAINS(UCASE(STR(?hurricaneLabel)), \"IAN\") && YEAR(?ianStart) = 2022)\n  ?county goo:fipsCode \"12071\" .\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (?date >= ?ianStart && ?date <= ?ianEnd)\n  FILTER (?numOutages > 100)\n}\nORDER BY DESC(?numOutages)\nLIMIT 10",
+      "sparql_interpretations": [
+        {
+          "label": "Disruption period taken from Hurricane Ian's recorded event interval",
+          "ambiguity_dimensions": [
+            "temporal"
+          ],
+          "rationale": "The window is grounded in the ontology by using Ian's own eventStartTime and eventEndTime.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?rec ?date ?numOutages\nWHERE {\n  ?hurricane a goo:HurricaneEventRecord ;\n             rdfs:label ?hurricaneLabel ;\n             goo:eventStartTime ?ianStart ;\n             goo:eventEndTime ?ianEnd .\n  FILTER (CONTAINS(UCASE(STR(?hurricaneLabel)), \"IAN\") && YEAR(?ianStart) = 2022)\n  ?county goo:fipsCode \"12071\" .\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (?date >= ?ianStart && ?date <= ?ianEnd)\n  FILTER (?numOutages > 100)\n}\nORDER BY DESC(?numOutages)\nLIMIT 10"
+        },
+        {
+          "label": "Disruption period as the landfall-centred restoration window",
+          "ambiguity_dimensions": [
+            "temporal"
+          ],
+          "rationale": "\"Disruption period\" can mean the outage and restoration window around Florida landfall rather than the storm's full track lifetime, taken here as 26 September to 5 October 2022.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?rec ?date ?numOutages\nWHERE {\n  ?county goo:fipsCode \"12071\" .\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (?date >= \"2022-09-26T00:00:00Z\"^^xsd:dateTime && ?date < \"2022-10-06T00:00:00Z\"^^xsd:dateTime)\n  FILTER (?numOutages > 100)\n}\nORDER BY DESC(?numOutages)\nLIMIT 10"
+        }
+      ]
+    },
+    {
+      "qid": 1000015,
+      "question": "During the Hurricane Ian landfall date, which nighttime-light scenes line up with outage snapshots for the southwest Florida county centered on Fort Myers?",
+      "template_id": "T004",
+      "template_family": "multimodal_correspondence",
+      "primary_category": "Spatiotemporal co-occurrence",
+      "spatiotemporal_axis": "spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?image ?acqDateTime ?rec ?date ?numOutages\nWHERE {\n  ?county goo:fipsCode \"12071\" ;\n          goo:lat ?countyLat ;\n          goo:lon ?countyLon .\n  ?hurricane a goo:HurricaneEventRecord ;\n             rdfs:label ?hurricaneLabel ;\n             goo:hasTrackRecord ?track .\n  FILTER (CONTAINS(UCASE(STR(?hurricaneLabel)), \"IAN\"))\n  ?track goo:recordDateTime ?trackTime ;\n         goo:lat ?trackLat ;\n         goo:lon ?trackLon .\n  FILTER (YEAR(?trackTime) = 2022)\n  FILTER (ABS(?trackLat - ?countyLat) <= 1.0 && ABS(?trackLon - ?countyLon) <= 1.0)\n  BIND(SUBSTR(STR(?trackTime), 1, 10) AS ?landfallDay)\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (SUBSTR(STR(?date), 1, 10) = ?landfallDay)\n  ?image a goo:NTLImage ;\n         goo:representsCounty ?county ;\n         goo:acquisitionDateTime ?acqDateTime .\n  FILTER (SUBSTR(STR(?acqDateTime), 1, 10) = ?landfallDay)\n}\nORDER BY ?acqDateTime\nLIMIT 10",
+      "sparql_interpretations": [
+        {
+          "label": "Landfall day inferred from Ian track points nearest the county",
+          "ambiguity_dimensions": [
+            "spatiotemporal"
+          ],
+          "rationale": "The ontology has no landfall predicate, so the landfall day is derived from Ian track records falling within one degree of the county centroid.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?image ?acqDateTime ?rec ?date ?numOutages\nWHERE {\n  ?county goo:fipsCode \"12071\" ;\n          goo:lat ?countyLat ;\n          goo:lon ?countyLon .\n  ?hurricane a goo:HurricaneEventRecord ;\n             rdfs:label ?hurricaneLabel ;\n             goo:hasTrackRecord ?track .\n  FILTER (CONTAINS(UCASE(STR(?hurricaneLabel)), \"IAN\"))\n  ?track goo:recordDateTime ?trackTime ;\n         goo:lat ?trackLat ;\n         goo:lon ?trackLon .\n  FILTER (YEAR(?trackTime) = 2022)\n  FILTER (ABS(?trackLat - ?countyLat) <= 1.0 && ABS(?trackLon - ?countyLon) <= 1.0)\n  BIND(SUBSTR(STR(?trackTime), 1, 10) AS ?landfallDay)\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (SUBSTR(STR(?date), 1, 10) = ?landfallDay)\n  ?image a goo:NTLImage ;\n         goo:representsCounty ?county ;\n         goo:acquisitionDateTime ?acqDateTime .\n  FILTER (SUBSTR(STR(?acqDateTime), 1, 10) = ?landfallDay)\n}\nORDER BY ?acqDateTime\nLIMIT 10"
+        },
+        {
+          "label": "Landfall day fixed to 28 September 2022",
+          "ambiguity_dimensions": [
+            "temporal"
+          ],
+          "rationale": "Ian's southwest Florida landfall date can instead be supplied directly as a fixed calendar day.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?image ?acqDateTime ?rec ?date ?numOutages\nWHERE {\n  ?county goo:fipsCode \"12071\" .\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (?date >= \"2022-09-28T00:00:00Z\"^^xsd:dateTime && ?date < \"2022-09-29T00:00:00Z\"^^xsd:dateTime)\n  ?image a goo:NTLImage ;\n         goo:representsCounty ?county ;\n         goo:acquisitionDateTime ?acqDateTime .\n  FILTER (SUBSTR(STR(?acqDateTime), 1, 10) = SUBSTR(STR(?date), 1, 10))\n}\nORDER BY ?acqDateTime\nLIMIT 10"
+        }
+      ]
+    },
+    {
+      "qid": 1000016,
+      "question": "Which severity maps correspond to the southwest Florida county centered on Fort Myers around Hurricane Ian?",
+      "template_id": "T004",
+      "template_family": "multimodal_correspondence",
+      "primary_category": "Multimodal evidence",
+      "spatiotemporal_axis": "spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?map ?image ?acqDateTime\nWHERE {\n  ?hurricane a goo:HurricaneEventRecord ;\n             rdfs:label ?hurricaneLabel ;\n             goo:eventStartTime ?ianStart ;\n             goo:eventEndTime ?ianEnd .\n  FILTER (CONTAINS(UCASE(STR(?hurricaneLabel)), \"IAN\") && YEAR(?ianStart) = 2022)\n  ?county goo:fipsCode \"12071\" .\n  ?image a goo:NTLImage ;\n         goo:representsCounty ?county ;\n         goo:acquisitionDateTime ?acqDateTime ;\n         goo:hasOutageMap ?map .\n  FILTER (?acqDateTime >= ?ianStart && ?acqDateTime <= ?ianEnd)\n}\nORDER BY ?acqDateTime\nLIMIT 10",
+      "sparql_interpretations": [
+        {
+          "label": "Ian's recorded event interval",
+          "ambiguity_dimensions": [
+            "temporal"
+          ],
+          "rationale": "\"Around Hurricane Ian\" is bounded by the storm's own recorded start and end times.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?map ?image ?acqDateTime\nWHERE {\n  ?hurricane a goo:HurricaneEventRecord ;\n             rdfs:label ?hurricaneLabel ;\n             goo:eventStartTime ?ianStart ;\n             goo:eventEndTime ?ianEnd .\n  FILTER (CONTAINS(UCASE(STR(?hurricaneLabel)), \"IAN\") && YEAR(?ianStart) = 2022)\n  ?county goo:fipsCode \"12071\" .\n  ?image a goo:NTLImage ;\n         goo:representsCounty ?county ;\n         goo:acquisitionDateTime ?acqDateTime ;\n         goo:hasOutageMap ?map .\n  FILTER (?acqDateTime >= ?ianStart && ?acqDateTime <= ?ianEnd)\n}\nORDER BY ?acqDateTime\nLIMIT 10"
+        },
+        {
+          "label": "One week either side of the 28 September 2022 landfall",
+          "ambiguity_dimensions": [
+            "temporal"
+          ],
+          "rationale": "\"Around\" can denote a symmetric buffer about landfall, capturing pre-storm baseline scenes as well as post-storm ones.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?map ?image ?acqDateTime\nWHERE {\n  ?county goo:fipsCode \"12071\" .\n  ?image a goo:NTLImage ;\n         goo:representsCounty ?county ;\n         goo:acquisitionDateTime ?acqDateTime ;\n         goo:hasOutageMap ?map .\n  FILTER (?acqDateTime >= \"2022-09-21T00:00:00Z\"^^xsd:dateTime && ?acqDateTime < \"2022-10-06T00:00:00Z\"^^xsd:dateTime)\n}\nORDER BY ?acqDateTime\nLIMIT 10"
+        }
+      ]
+    },
+    {
+      "qid": 1000017,
+      "question": "For each county, what is the maximum number of customer outages recorded in the year Hurricane Irma occurred in?",
+      "template_id": "T001",
+      "template_family": "outage_ranking_by_jurisdiction",
+      "primary_category": "Temporal interval",
+      "spatiotemporal_axis": "spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel (MAX(?numOutages) AS ?maxOutages)\nWHERE {\n  {\n    SELECT (YEAR(?irmaStart) AS ?irmaYear)\n    WHERE {\n      ?irma a goo:HurricaneEventRecord ;\n            rdfs:label ?irmaLabel ;\n            goo:eventStartTime ?irmaStart .\n      FILTER (CONTAINS(UCASE(STR(?irmaLabel)), \"IRMA\"))\n    }\n    ORDER BY DESC(?irmaStart)\n    LIMIT 1\n  }\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (YEAR(?date) = ?irmaYear)\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nGROUP BY ?county ?countyLabel\nORDER BY DESC(?maxOutages)\nLIMIT 10",
+      "sparql_interpretations": [
+        {
+          "label": "Irma year derived from the hurricane record in the graph",
+          "ambiguity_dimensions": [
+            "temporal"
+          ],
+          "rationale": "The year is grounded by looking up the Hurricane Irma event record and reading the year off its start time.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel (MAX(?numOutages) AS ?maxOutages)\nWHERE {\n  {\n    SELECT (YEAR(?irmaStart) AS ?irmaYear)\n    WHERE {\n      ?irma a goo:HurricaneEventRecord ;\n            rdfs:label ?irmaLabel ;\n            goo:eventStartTime ?irmaStart .\n      FILTER (CONTAINS(UCASE(STR(?irmaLabel)), \"IRMA\"))\n    }\n    ORDER BY DESC(?irmaStart)\n    LIMIT 1\n  }\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (YEAR(?date) = ?irmaYear)\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nGROUP BY ?county ?countyLabel\nORDER BY DESC(?maxOutages)\nLIMIT 10"
+        },
+        {
+          "label": "Irma year fixed to 2017",
+          "ambiguity_dimensions": [
+            "temporal"
+          ],
+          "rationale": "Hurricane Irma occurred in 2017, so the year can be supplied directly, which also avoids matching an earlier storm of the same name.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel (MAX(?numOutages) AS ?maxOutages)\nWHERE {\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (?date >= \"2017-01-01T00:00:00Z\"^^xsd:dateTime && ?date < \"2018-01-01T00:00:00Z\"^^xsd:dateTime)\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nGROUP BY ?county ?countyLabel\nORDER BY DESC(?maxOutages)\nLIMIT 10"
+        }
+      ]
+    },
+    {
+      "qid": 1000018,
+      "question": "For each second-level administrative division in the U.S., what is their average social vulnerability index?",
+      "template_id": "T011",
+      "template_family": "svi_aggregation_by_jurisdiction",
+      "primary_category": "Spatial containment",
+      "spatiotemporal_axis": "spatial",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel (AVG(?svi) AS ?avgSVI)\nWHERE {\n  ?sviRec a goo:SVIRecord ;\n          goo:representsCounty ?county ;\n          goo:sviOverallScore ?svi .\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nGROUP BY ?county ?countyLabel\nORDER BY DESC(?avgSVI)\nLIMIT 10",
+      "sparql_interpretations": []
+    },
+    {
+      "qid": 1000019,
+      "question": "On what date and time did each jurisdiction reach its maximum recorded number of customer outages?",
+      "template_id": "T001",
+      "template_family": "outage_ranking_by_jurisdiction",
+      "primary_category": "Temporal interval",
+      "spatiotemporal_axis": "spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel ?date ?numOutages\nWHERE {\n  {\n    SELECT ?county (MAX(?n) AS ?peakOutages)\n    WHERE {\n      ?r a goo:CustomerOutageRecord ;\n         goo:representsCounty ?county ;\n         goo:numberOfOutages ?n .\n    }\n    GROUP BY ?county\n  }\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:numberOfOutages ?numOutages ;\n       goo:recordDateTime ?date .\n  FILTER (?numOutages = ?peakOutages)\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nORDER BY DESC(?numOutages)\nLIMIT 10",
+      "sparql_interpretations": [
+        {
+          "label": "Jurisdiction read as county",
+          "ambiguity_dimensions": [
+            "spatial"
+          ],
+          "rationale": "EAGLE-I records are county-scoped, so the most literal jurisdiction is the county the record represents.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel ?date ?numOutages\nWHERE {\n  {\n    SELECT ?county (MAX(?n) AS ?peakOutages)\n    WHERE {\n      ?r a goo:CustomerOutageRecord ;\n         goo:representsCounty ?county ;\n         goo:numberOfOutages ?n .\n    }\n    GROUP BY ?county\n  }\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:numberOfOutages ?numOutages ;\n       goo:recordDateTime ?date .\n  FILTER (?numOutages = ?peakOutages)\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nORDER BY DESC(?numOutages)\nLIMIT 10"
+        },
+        {
+          "label": "Jurisdiction read as state",
+          "ambiguity_dimensions": [
+            "spatial"
+          ],
+          "rationale": "\"Jurisdiction\" can mean the state level, where the peak is the largest state-wide simultaneous total across its counties.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?state ?stateLabel ?date ?stateOutages\nWHERE {\n  {\n    SELECT ?state ?date (SUM(?n) AS ?stateOutages)\n    WHERE {\n      ?r a goo:CustomerOutageRecord ;\n         goo:representsCounty ?c ;\n         goo:recordDateTime ?date ;\n         goo:numberOfOutages ?n .\n      ?c goo:locatedInState ?state .\n    }\n    GROUP BY ?state ?date\n  }\n  OPTIONAL { ?state rdfs:label ?stateLabel }\n}\nORDER BY DESC(?stateOutages)\nLIMIT 10"
+        }
+      ]
+    },
+    {
+      "qid": 1000020,
+      "question": "Which remote sensing machine and instrument captured any random nighttime-light image in the GeoOutage dataset?",
+      "template_id": "T003",
+      "template_family": "single_entity_property_lookup",
+      "primary_category": "Multimodal evidence",
+      "spatiotemporal_axis": "non_spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?image ?satellite ?satelliteLabel ?sensor ?sensorLabel\nWHERE {\n  ?image a goo:NTLImage ;\n         goo:fromSatellite ?satellite ;\n         goo:fromSensor ?sensor .\n  OPTIONAL { ?satellite rdfs:label ?satelliteLabel }\n  OPTIONAL { ?sensor rdfs:label ?sensorLabel }\n}\nLIMIT 1",
+      "sparql_interpretations": []
+    },
+    {
+      "qid": 1000021,
+      "question": "Which U.S. county is depicted in the power outage severity map corresponding to a specific customer outage record?",
+      "template_id": "T004",
+      "template_family": "multimodal_correspondence",
+      "primary_category": "Spatial containment",
+      "spatiotemporal_axis": "spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel ?map ?rec ?date\nWHERE {\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?recCounty ;\n       goo:recordDateTime ?date .\n  ?image a goo:NTLImage ;\n         goo:representsCounty ?recCounty ;\n         goo:acquisitionDateTime ?acqDateTime ;\n         goo:hasOutageMap ?map .\n  FILTER (SUBSTR(STR(?acqDateTime), 1, 10) = SUBSTR(STR(?date), 1, 10))\n  ?map goo:representsCounty ?county .\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nLIMIT 1",
+      "sparql_interpretations": []
+    },
+    {
+      "qid": 1000022,
+      "question": "What is the maximum number of power outages recorded for the county in the third most populous state named after Andrew Jackson in the Eagle-I dataset?",
+      "template_id": "T003",
+      "template_family": "single_entity_property_lookup",
+      "primary_category": "Spatial containment",
+      "spatiotemporal_axis": "spatial",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel (MAX(?numOutages) AS ?maxOutages)\nWHERE {\n  ?county goo:fipsCode \"12063\" .\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:numberOfOutages ?numOutages .\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nGROUP BY ?county ?countyLabel\nLIMIT 1",
+      "sparql_interpretations": []
+    },
+    {
+      "qid": 1000023,
+      "question": "Is there an EAGLE-I snapshot for the Tampa, Florida county that also has a matching NTL scene?",
+      "template_id": "T004",
+      "template_family": "multimodal_correspondence",
+      "primary_category": "Spatiotemporal co-occurrence",
+      "spatiotemporal_axis": "spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?rec ?date ?numOutages ?image ?acqDateTime\nWHERE {\n  ?county goo:fipsCode \"12057\" .\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  ?image a goo:NTLImage ;\n         goo:representsCounty ?county ;\n         goo:acquisitionDateTime ?acqDateTime .\n  FILTER (SUBSTR(STR(?acqDateTime), 1, 10) = SUBSTR(STR(?date), 1, 10))\n}\nORDER BY ?date\nLIMIT 1",
+      "sparql_interpretations": [
+        {
+          "label": "Matching on the same calendar day",
+          "ambiguity_dimensions": [
+            "temporal"
+          ],
+          "rationale": "An EAGLE-I snapshot and an NTL scene are treated as matching when they share a calendar day for Hillsborough County.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?rec ?date ?numOutages ?image ?acqDateTime\nWHERE {\n  ?county goo:fipsCode \"12057\" .\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  ?image a goo:NTLImage ;\n         goo:representsCounty ?county ;\n         goo:acquisitionDateTime ?acqDateTime .\n  FILTER (SUBSTR(STR(?acqDateTime), 1, 10) = SUBSTR(STR(?date), 1, 10))\n}\nORDER BY ?date\nLIMIT 1"
+        },
+        {
+          "label": "Matching within a three-hour window of the snapshot",
+          "ambiguity_dimensions": [
+            "temporal"
+          ],
+          "rationale": "\"Matching\" can require the scene to be near-simultaneous with the outage snapshot rather than merely same-day.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?rec ?date ?numOutages ?image ?acqDateTime\nWHERE {\n  ?county goo:fipsCode \"12057\" .\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  ?image a goo:NTLImage ;\n         goo:representsCounty ?county ;\n         goo:acquisitionDateTime ?acqDateTime .\n  FILTER (?acqDateTime >= ?date - \"PT3H\"^^xsd:dayTimeDuration && ?acqDateTime <= ?date + \"PT3H\"^^xsd:dayTimeDuration)\n}\nORDER BY ?date\nLIMIT 1"
+        }
+      ]
+    },
+    {
+      "qid": 1000024,
+      "question": "For the central-Florida county where the largest city is named Clermont, what derived severity maps are associated with the VIIRS-captured scene for the month of March in 2024?",
+      "template_id": "T004",
+      "template_family": "multimodal_correspondence",
+      "primary_category": "Multimodal evidence",
+      "spatiotemporal_axis": "spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?map ?image ?acqDateTime ?sensorLabel\nWHERE {\n  ?county goo:fipsCode \"12069\" .\n  ?image a goo:NTLImage ;\n         goo:representsCounty ?county ;\n         goo:acquisitionDateTime ?acqDateTime ;\n         goo:fromSensor ?sensor ;\n         goo:hasOutageMap ?map .\n  ?sensor rdfs:label ?sensorLabel .\n  FILTER (CONTAINS(UCASE(STR(?sensorLabel)), \"VIIRS\"))\n  FILTER (?acqDateTime >= \"2024-03-01T00:00:00Z\"^^xsd:dateTime && ?acqDateTime < \"2024-04-01T00:00:00Z\"^^xsd:dateTime)\n}\nORDER BY ?acqDateTime\nLIMIT 10",
+      "sparql_interpretations": []
+    },
+    {
+      "qid": 1000025,
+      "question": "How many tropical cyclones were active on the date 6 October 2024 in the Atlantic basin, and what were their names and maximum sustained wind speeds?",
+      "template_id": "T002",
+      "template_family": "temporal_interval_filter",
+      "primary_category": "Temporal interval",
+      "spatiotemporal_axis": "temporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?hurricane ?name (MAX(?wind) AS ?maxWind) ?stormCount\nWHERE {\n  {\n    SELECT (COUNT(DISTINCT ?h) AS ?stormCount)\n    WHERE {\n      ?h a goo:HurricaneEventRecord ;\n         goo:basin ?b ;\n         goo:hasTrackRecord ?t .\n      ?t goo:recordDateTime ?tt .\n      FILTER (UCASE(STR(?b)) = \"AL\" || UCASE(STR(?b)) = \"ATL\")\n      FILTER (?tt >= \"2024-10-06T00:00:00Z\"^^xsd:dateTime && ?tt < \"2024-10-07T00:00:00Z\"^^xsd:dateTime)\n    }\n  }\n  ?hurricane a goo:HurricaneEventRecord ;\n             rdfs:label ?name ;\n             goo:basin ?basin ;\n             goo:hasTrackRecord ?track .\n  ?track goo:recordDateTime ?trackTime ;\n         goo:maxSustainedWindSpeed ?wind .\n  FILTER (UCASE(STR(?basin)) = \"AL\" || UCASE(STR(?basin)) = \"ATL\")\n  FILTER (?trackTime >= \"2024-10-06T00:00:00Z\"^^xsd:dateTime && ?trackTime < \"2024-10-07T00:00:00Z\"^^xsd:dateTime)\n}\nGROUP BY ?hurricane ?name ?stormCount\nORDER BY DESC(?maxWind)\nLIMIT 10",
+      "sparql_interpretations": [
+        {
+          "label": "Active means a track fix exists on that date",
+          "ambiguity_dimensions": [
+            "temporal"
+          ],
+          "rationale": "A cyclone counts as active if HURDAT recorded at least one six-hourly track position on 6 October 2024.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?hurricane ?name (MAX(?wind) AS ?maxWind) ?stormCount\nWHERE {\n  {\n    SELECT (COUNT(DISTINCT ?h) AS ?stormCount)\n    WHERE {\n      ?h a goo:HurricaneEventRecord ;\n         goo:basin ?b ;\n         goo:hasTrackRecord ?t .\n      ?t goo:recordDateTime ?tt .\n      FILTER (UCASE(STR(?b)) = \"AL\" || UCASE(STR(?b)) = \"ATL\")\n      FILTER (?tt >= \"2024-10-06T00:00:00Z\"^^xsd:dateTime && ?tt < \"2024-10-07T00:00:00Z\"^^xsd:dateTime)\n    }\n  }\n  ?hurricane a goo:HurricaneEventRecord ;\n             rdfs:label ?name ;\n             goo:basin ?basin ;\n             goo:hasTrackRecord ?track .\n  ?track goo:recordDateTime ?trackTime ;\n         goo:maxSustainedWindSpeed ?wind .\n  FILTER (UCASE(STR(?basin)) = \"AL\" || UCASE(STR(?basin)) = \"ATL\")\n  FILTER (?trackTime >= \"2024-10-06T00:00:00Z\"^^xsd:dateTime && ?trackTime < \"2024-10-07T00:00:00Z\"^^xsd:dateTime)\n}\nGROUP BY ?hurricane ?name ?stormCount\nORDER BY DESC(?maxWind)\nLIMIT 10"
+        },
+        {
+          "label": "Active means the storm's lifetime interval spans that date",
+          "ambiguity_dimensions": [
+            "temporal"
+          ],
+          "rationale": "Activity can instead be judged from the storm's recorded start and end times enclosing the date, and peak wind read off the event record.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?hurricane ?name ?maxWind ?stormCount\nWHERE {\n  {\n    SELECT (COUNT(DISTINCT ?h) AS ?stormCount)\n    WHERE {\n      ?h a goo:HurricaneEventRecord ;\n         goo:basin ?b ;\n         goo:eventStartTime ?hs ;\n         goo:eventEndTime ?he .\n      FILTER (UCASE(STR(?b)) = \"AL\" || UCASE(STR(?b)) = \"ATL\")\n      FILTER (?hs <= \"2024-10-06T23:59:59Z\"^^xsd:dateTime && ?he >= \"2024-10-06T00:00:00Z\"^^xsd:dateTime)\n    }\n  }\n  ?hurricane a goo:HurricaneEventRecord ;\n             rdfs:label ?name ;\n             goo:basin ?basin ;\n             goo:eventStartTime ?start ;\n             goo:eventEndTime ?end ;\n             goo:maxSustainedWindSpeed ?maxWind .\n  FILTER (UCASE(STR(?basin)) = \"AL\" || UCASE(STR(?basin)) = \"ATL\")\n  FILTER (?start <= \"2024-10-06T23:59:59Z\"^^xsd:dateTime && ?end >= \"2024-10-06T00:00:00Z\"^^xsd:dateTime)\n}\nORDER BY DESC(?maxWind)\nLIMIT 10"
+        }
+      ]
+    },
+    {
+      "qid": 1000026,
+      "question": "On Ian's Florida landfall day, what was the peak outage count in the southwest Florida county centered on Fort Myers, and were any hurricanes active within the general area of the county that day, and if so what were their names?",
+      "template_id": "T005",
+      "template_family": "event_window_outage_threshold",
+      "primary_category": "Spatial proximity",
+      "spatiotemporal_axis": "spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?landfallDay (MAX(?numOutages) AS ?peakOutages) ?hurricane ?hurricaneName\nWHERE {\n  ?county goo:fipsCode \"12071\" ;\n          goo:lat ?countyLat ;\n          goo:lon ?countyLon .\n  ?ian a goo:HurricaneEventRecord ;\n       rdfs:label ?ianLabel ;\n       goo:hasTrackRecord ?ianTrack .\n  FILTER (CONTAINS(UCASE(STR(?ianLabel)), \"IAN\"))\n  ?ianTrack goo:recordDateTime ?ianTime ;\n            goo:lat ?ianLat ;\n            goo:lon ?ianLon .\n  FILTER (YEAR(?ianTime) = 2022)\n  FILTER (ABS(?ianLat - ?countyLat) <= 1.0 && ABS(?ianLon - ?countyLon) <= 1.0)\n  BIND(SUBSTR(STR(?ianTime), 1, 10) AS ?landfallDay)\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (SUBSTR(STR(?date), 1, 10) = ?landfallDay)\n  OPTIONAL {\n    ?hurricane a goo:HurricaneEventRecord ;\n               rdfs:label ?hurricaneName ;\n               goo:hasTrackRecord ?track .\n    ?track goo:recordDateTime ?trackTime ;\n           goo:lat ?trackLat ;\n           goo:lon ?trackLon .\n    FILTER (SUBSTR(STR(?trackTime), 1, 10) = ?landfallDay)\n    FILTER (ABS(?trackLat - ?countyLat) <= 2.0 && ABS(?trackLon - ?countyLon) <= 2.0)\n  }\n}\nGROUP BY ?landfallDay ?hurricane ?hurricaneName\nORDER BY DESC(?peakOutages)\nLIMIT 10",
+      "sparql_interpretations": [
+        {
+          "label": "Landfall day inferred from track proximity, nearby storms within two degrees",
+          "ambiguity_dimensions": [
+            "spatiotemporal"
+          ],
+          "rationale": "Both the landfall day and \"general area\" are grounded in track-point proximity to the county centroid, since no landfall predicate exists.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?landfallDay (MAX(?numOutages) AS ?peakOutages) ?hurricane ?hurricaneName\nWHERE {\n  ?county goo:fipsCode \"12071\" ;\n          goo:lat ?countyLat ;\n          goo:lon ?countyLon .\n  ?ian a goo:HurricaneEventRecord ;\n       rdfs:label ?ianLabel ;\n       goo:hasTrackRecord ?ianTrack .\n  FILTER (CONTAINS(UCASE(STR(?ianLabel)), \"IAN\"))\n  ?ianTrack goo:recordDateTime ?ianTime ;\n            goo:lat ?ianLat ;\n            goo:lon ?ianLon .\n  FILTER (YEAR(?ianTime) = 2022)\n  FILTER (ABS(?ianLat - ?countyLat) <= 1.0 && ABS(?ianLon - ?countyLon) <= 1.0)\n  BIND(SUBSTR(STR(?ianTime), 1, 10) AS ?landfallDay)\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (SUBSTR(STR(?date), 1, 10) = ?landfallDay)\n  OPTIONAL {\n    ?hurricane a goo:HurricaneEventRecord ;\n               rdfs:label ?hurricaneName ;\n               goo:hasTrackRecord ?track .\n    ?track goo:recordDateTime ?trackTime ;\n           goo:lat ?trackLat ;\n           goo:lon ?trackLon .\n    FILTER (SUBSTR(STR(?trackTime), 1, 10) = ?landfallDay)\n    FILTER (ABS(?trackLat - ?countyLat) <= 2.0 && ABS(?trackLon - ?countyLon) <= 2.0)\n  }\n}\nGROUP BY ?landfallDay ?hurricane ?hurricaneName\nORDER BY DESC(?peakOutages)\nLIMIT 10"
+        },
+        {
+          "label": "Landfall day fixed to 28 September 2022, nearby storms within one degree",
+          "ambiguity_dimensions": [
+            "spatiotemporal"
+          ],
+          "rationale": "Supplying Ian's known Florida landfall date with a tighter proximity radius yields a stricter reading of \"within the general area\".",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT (MAX(?numOutages) AS ?peakOutages) ?hurricane ?hurricaneName\nWHERE {\n  ?county goo:fipsCode \"12071\" ;\n          goo:lat ?countyLat ;\n          goo:lon ?countyLon .\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (?date >= \"2022-09-28T00:00:00Z\"^^xsd:dateTime && ?date < \"2022-09-29T00:00:00Z\"^^xsd:dateTime)\n  OPTIONAL {\n    ?hurricane a goo:HurricaneEventRecord ;\n               rdfs:label ?hurricaneName ;\n               goo:hasTrackRecord ?track .\n    ?track goo:recordDateTime ?trackTime ;\n           goo:lat ?trackLat ;\n           goo:lon ?trackLon .\n    FILTER (?trackTime >= \"2022-09-28T00:00:00Z\"^^xsd:dateTime && ?trackTime < \"2022-09-29T00:00:00Z\"^^xsd:dateTime)\n    FILTER (ABS(?trackLat - ?countyLat) <= 1.0 && ABS(?trackLon - ?countyLon) <= 1.0)\n  }\n}\nGROUP BY ?hurricane ?hurricaneName\nORDER BY DESC(?peakOutages)\nLIMIT 10"
+        }
+      ]
+    },
+    {
+      "qid": 1000027,
+      "question": "On the day of the Moore tornado, how many tornado records occurred in or within the general area of Cleveland County, Oklahoma, and what were their EF ratings and injury counts?",
+      "template_id": "T005",
+      "template_family": "event_window_outage_threshold",
+      "primary_category": "Spatial proximity",
+      "spatiotemporal_axis": "spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?tornado ?tornadoCounty ?fScale ?injuries ?startTime ?tornadoCount\nWHERE {\n  {\n    SELECT (COUNT(DISTINCT ?t) AS ?tornadoCount)\n    WHERE {\n      ?cleveland goo:fipsCode \"40027\" .\n      ?cleveland goo:neighboringCounties? ?c .\n      ?t a goo:TornadoEventRecord ;\n         goo:occurredInCounty ?c ;\n         goo:eventStartTime ?ts .\n      FILTER (?ts >= \"2013-05-20T00:00:00Z\"^^xsd:dateTime && ?ts < \"2013-05-21T00:00:00Z\"^^xsd:dateTime)\n    }\n  }\n  ?cleveland goo:fipsCode \"40027\" .\n  ?cleveland goo:neighboringCounties? ?tornadoCounty .\n  ?tornado a goo:TornadoEventRecord ;\n           goo:occurredInCounty ?tornadoCounty ;\n           goo:eventStartTime ?startTime .\n  FILTER (?startTime >= \"2013-05-20T00:00:00Z\"^^xsd:dateTime && ?startTime < \"2013-05-21T00:00:00Z\"^^xsd:dateTime)\n  OPTIONAL { ?tornado goo:torFScale ?fScale }\n  OPTIONAL { ?tornado goo:injuriesDirect ?injuries }\n}\nORDER BY ?startTime\nLIMIT 10",
+      "sparql_interpretations": [
+        {
+          "label": "Cleveland County plus its adjacent counties",
+          "ambiguity_dimensions": [
+            "spatial"
+          ],
+          "rationale": "\"In or within the general area\" is expanded through goo:neighboringCounties to cover the county and everything bordering it.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?tornado ?tornadoCounty ?fScale ?injuries ?startTime ?tornadoCount\nWHERE {\n  {\n    SELECT (COUNT(DISTINCT ?t) AS ?tornadoCount)\n    WHERE {\n      ?cleveland goo:fipsCode \"40027\" .\n      ?cleveland goo:neighboringCounties? ?c .\n      ?t a goo:TornadoEventRecord ;\n         goo:occurredInCounty ?c ;\n         goo:eventStartTime ?ts .\n      FILTER (?ts >= \"2013-05-20T00:00:00Z\"^^xsd:dateTime && ?ts < \"2013-05-21T00:00:00Z\"^^xsd:dateTime)\n    }\n  }\n  ?cleveland goo:fipsCode \"40027\" .\n  ?cleveland goo:neighboringCounties? ?tornadoCounty .\n  ?tornado a goo:TornadoEventRecord ;\n           goo:occurredInCounty ?tornadoCounty ;\n           goo:eventStartTime ?startTime .\n  FILTER (?startTime >= \"2013-05-20T00:00:00Z\"^^xsd:dateTime && ?startTime < \"2013-05-21T00:00:00Z\"^^xsd:dateTime)\n  OPTIONAL { ?tornado goo:torFScale ?fScale }\n  OPTIONAL { ?tornado goo:injuriesDirect ?injuries }\n}\nORDER BY ?startTime\nLIMIT 10"
+        },
+        {
+          "label": "Strictly inside Cleveland County",
+          "ambiguity_dimensions": [
+            "spatial"
+          ],
+          "rationale": "The phrase can also be read as strict containment, counting only tornado records whose county is Cleveland County itself.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?tornado ?fScale ?injuries ?startTime ?tornadoCount\nWHERE {\n  {\n    SELECT (COUNT(DISTINCT ?t) AS ?tornadoCount)\n    WHERE {\n      ?c goo:fipsCode \"40027\" .\n      ?t a goo:TornadoEventRecord ;\n         goo:occurredInCounty ?c ;\n         goo:eventStartTime ?ts .\n      FILTER (?ts >= \"2013-05-20T00:00:00Z\"^^xsd:dateTime && ?ts < \"2013-05-21T00:00:00Z\"^^xsd:dateTime)\n    }\n  }\n  ?cleveland goo:fipsCode \"40027\" .\n  ?tornado a goo:TornadoEventRecord ;\n           goo:occurredInCounty ?cleveland ;\n           goo:eventStartTime ?startTime .\n  FILTER (?startTime >= \"2013-05-20T00:00:00Z\"^^xsd:dateTime && ?startTime < \"2013-05-21T00:00:00Z\"^^xsd:dateTime)\n  OPTIONAL { ?tornado goo:torFScale ?fScale }\n  OPTIONAL { ?tornado goo:injuriesDirect ?injuries }\n}\nORDER BY ?startTime\nLIMIT 10"
+        }
+      ]
+    },
+    {
+      "qid": 1000028,
+      "question": "What is the difference between how many storm events were recorded in each state between the year the COVID pandemic started and one decade earlier?",
+      "template_id": "T006",
+      "template_family": "comparative_event_count",
+      "primary_category": "Temporal interval",
+      "spatiotemporal_axis": "spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?state ?stateLabel ?count2020 ?count2010 ((?count2020 - ?count2010) AS ?difference)\nWHERE {\n  {\n    SELECT ?state (COUNT(DISTINCT ?e) AS ?count2020)\n    WHERE {\n      ?e a goo:StormEventRecord ;\n         goo:occurredInState ?state ;\n         goo:eventStartTime ?d .\n      FILTER (?d >= \"2020-01-01T00:00:00Z\"^^xsd:dateTime && ?d < \"2021-01-01T00:00:00Z\"^^xsd:dateTime)\n    }\n    GROUP BY ?state\n  }\n  {\n    SELECT ?state (COUNT(DISTINCT ?e2) AS ?count2010)\n    WHERE {\n      ?e2 a goo:StormEventRecord ;\n          goo:occurredInState ?state ;\n          goo:eventStartTime ?d2 .\n      FILTER (?d2 >= \"2010-01-01T00:00:00Z\"^^xsd:dateTime && ?d2 < \"2011-01-01T00:00:00Z\"^^xsd:dateTime)\n    }\n    GROUP BY ?state\n  }\n  OPTIONAL { ?state rdfs:label ?stateLabel }\n}\nORDER BY DESC(?difference)\nLIMIT 10",
+      "sparql_interpretations": []
+    },
+    {
+      "qid": 1000029,
+      "question": "How many and which hurricanes made landfall in Louisiana in the month of August across all years, and when did they make landfall?",
+      "template_id": "T006",
+      "template_family": "comparative_event_count",
+      "primary_category": "Temporal interval",
+      "spatiotemporal_axis": "spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?hurricane ?name ?landfallTime ?county ?landfallCount\nWHERE {\n  {\n    SELECT (COUNT(DISTINCT ?h) AS ?landfallCount)\n    WHERE {\n      ?s goo:statePostalCode \"LA\" .\n      ?c a goo:County ;\n         goo:locatedInState ?s ;\n         goo:lat ?cla ;\n         goo:lon ?clo .\n      ?h a goo:HurricaneEventRecord ;\n         goo:hasTrackRecord ?t .\n      ?t goo:recordDateTime ?tt ;\n         goo:lat ?tla ;\n         goo:lon ?tlo ;\n         goo:status ?st .\n      FILTER (UCASE(STR(?st)) = \"HU\")\n      FILTER (MONTH(?tt) = 8)\n      FILTER (ABS(?tla - ?cla) <= 0.5 && ABS(?tlo - ?clo) <= 0.5)\n    }\n  }\n  ?state goo:statePostalCode \"LA\" .\n  ?county a goo:County ;\n          goo:locatedInState ?state ;\n          goo:lat ?countyLat ;\n          goo:lon ?countyLon .\n  ?hurricane a goo:HurricaneEventRecord ;\n             rdfs:label ?name ;\n             goo:hasTrackRecord ?track .\n  ?track goo:recordDateTime ?landfallTime ;\n         goo:lat ?trackLat ;\n         goo:lon ?trackLon ;\n         goo:status ?status .\n  FILTER (UCASE(STR(?status)) = \"HU\")\n  FILTER (MONTH(?landfallTime) = 8)\n  FILTER (ABS(?trackLat - ?countyLat) <= 0.5 && ABS(?trackLon - ?countyLon) <= 0.5)\n}\nORDER BY ?landfallTime\nLIMIT 10",
+      "sparql_interpretations": [
+        {
+          "label": "Landfall as a hurricane-status track fix near a Louisiana county",
+          "ambiguity_dimensions": [
+            "spatial",
+            "semantic"
+          ],
+          "rationale": "With no landfall predicate in the ontology, landfall is proxied by track points at hurricane status within half a degree of a Louisiana county centroid.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?hurricane ?name ?landfallTime ?county ?landfallCount\nWHERE {\n  {\n    SELECT (COUNT(DISTINCT ?h) AS ?landfallCount)\n    WHERE {\n      ?s goo:statePostalCode \"LA\" .\n      ?c a goo:County ;\n         goo:locatedInState ?s ;\n         goo:lat ?cla ;\n         goo:lon ?clo .\n      ?h a goo:HurricaneEventRecord ;\n         goo:hasTrackRecord ?t .\n      ?t goo:recordDateTime ?tt ;\n         goo:lat ?tla ;\n         goo:lon ?tlo ;\n         goo:status ?st .\n      FILTER (UCASE(STR(?st)) = \"HU\")\n      FILTER (MONTH(?tt) = 8)\n      FILTER (ABS(?tla - ?cla) <= 0.5 && ABS(?tlo - ?clo) <= 0.5)\n    }\n  }\n  ?state goo:statePostalCode \"LA\" .\n  ?county a goo:County ;\n          goo:locatedInState ?state ;\n          goo:lat ?countyLat ;\n          goo:lon ?countyLon .\n  ?hurricane a goo:HurricaneEventRecord ;\n             rdfs:label ?name ;\n             goo:hasTrackRecord ?track .\n  ?track goo:recordDateTime ?landfallTime ;\n         goo:lat ?trackLat ;\n         goo:lon ?trackLon ;\n         goo:status ?status .\n  FILTER (UCASE(STR(?status)) = \"HU\")\n  FILTER (MONTH(?landfallTime) = 8)\n  FILTER (ABS(?trackLat - ?countyLat) <= 0.5 && ABS(?trackLon - ?countyLon) <= 0.5)\n}\nORDER BY ?landfallTime\nLIMIT 10"
+        },
+        {
+          "label": "Landfall as any tropical-cyclone track fix inside the Louisiana bounding box",
+          "ambiguity_dimensions": [
+            "spatial",
+            "semantic"
+          ],
+          "rationale": "Dropping the hurricane-status restriction and using a state bounding box admits storms that weakened before crossing the coast.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?hurricane ?name ?landfallTime ?status ?landfallCount\nWHERE {\n  {\n    SELECT (COUNT(DISTINCT ?h) AS ?landfallCount)\n    WHERE {\n      ?h a goo:HurricaneEventRecord ;\n         goo:hasTrackRecord ?t .\n      ?t goo:recordDateTime ?tt ;\n         goo:lat ?tla ;\n         goo:lon ?tlo .\n      FILTER (MONTH(?tt) = 8)\n      FILTER (?tla >= 28.9 && ?tla <= 33.02 && ?tlo >= -94.05 && ?tlo <= -88.75)\n    }\n  }\n  ?hurricane a goo:HurricaneEventRecord ;\n             rdfs:label ?name ;\n             goo:hasTrackRecord ?track .\n  ?track goo:recordDateTime ?landfallTime ;\n         goo:lat ?trackLat ;\n         goo:lon ?trackLon ;\n         goo:status ?status .\n  FILTER (MONTH(?landfallTime) = 8)\n  FILTER (?trackLat >= 28.9 && ?trackLat <= 33.02 && ?trackLon >= -94.05 && ?trackLon <= -88.75)\n}\nORDER BY ?landfallTime\nLIMIT 10"
+        }
+      ]
+    },
+    {
+      "qid": 1000030,
+      "question": "What is the ratio of tornadoes to hurricanes to thunderstorms to wildfires in Florida and California?",
+      "template_id": "T006",
+      "template_family": "comparative_event_count",
+      "primary_category": "Spatial containment",
+      "spatiotemporal_axis": "spatial",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?state ?stateLabel\n       (SUM(IF(CONTAINS(UCASE(STR(?type)), \"TORNADO\"), 1, 0)) AS ?tornadoCount)\n       (SUM(IF(CONTAINS(UCASE(STR(?type)), \"HURRICANE\"), 1, 0)) AS ?hurricaneCount)\n       (SUM(IF(CONTAINS(UCASE(STR(?type)), \"THUNDERSTORM\"), 1, 0)) AS ?thunderstormCount)\n       (SUM(IF(CONTAINS(UCASE(STR(?type)), \"WILDFIRE\"), 1, 0)) AS ?wildfireCount)\nWHERE {\n  ?state goo:statePostalCode ?postalCode .\n  FILTER (?postalCode IN (\"FL\", \"CA\"))\n  ?event a goo:StormEventRecord ;\n         goo:stormEventType ?type ;\n         goo:occurredInState ?state .\n  OPTIONAL { ?state rdfs:label ?stateLabel }\n}\nGROUP BY ?state ?stateLabel\nLIMIT 10",
+      "sparql_interpretations": [
+        {
+          "label": "Event families matched by substring",
+          "ambiguity_dimensions": [
+            "semantic"
+          ],
+          "rationale": "Substring matching groups related NOAA labels such as Thunderstorm Wind and Marine Thunderstorm Wind, or Hurricane (Typhoon), into each family.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?state ?stateLabel\n       (SUM(IF(CONTAINS(UCASE(STR(?type)), \"TORNADO\"), 1, 0)) AS ?tornadoCount)\n       (SUM(IF(CONTAINS(UCASE(STR(?type)), \"HURRICANE\"), 1, 0)) AS ?hurricaneCount)\n       (SUM(IF(CONTAINS(UCASE(STR(?type)), \"THUNDERSTORM\"), 1, 0)) AS ?thunderstormCount)\n       (SUM(IF(CONTAINS(UCASE(STR(?type)), \"WILDFIRE\"), 1, 0)) AS ?wildfireCount)\nWHERE {\n  ?state goo:statePostalCode ?postalCode .\n  FILTER (?postalCode IN (\"FL\", \"CA\"))\n  ?event a goo:StormEventRecord ;\n         goo:stormEventType ?type ;\n         goo:occurredInState ?state .\n  OPTIONAL { ?state rdfs:label ?stateLabel }\n}\nGROUP BY ?state ?stateLabel\nLIMIT 10"
+        },
+        {
+          "label": "Event types matched exactly against NOAA labels",
+          "ambiguity_dimensions": [
+            "semantic"
+          ],
+          "rationale": "The four categories can instead be read as the exact NOAA event-type strings, which excludes marine and compound variants and changes every ratio.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?state ?stateLabel\n       (SUM(IF(?type = \"Tornado\", 1, 0)) AS ?tornadoCount)\n       (SUM(IF(?type = \"Hurricane (Typhoon)\", 1, 0)) AS ?hurricaneCount)\n       (SUM(IF(?type = \"Thunderstorm Wind\", 1, 0)) AS ?thunderstormCount)\n       (SUM(IF(?type = \"Wildfire\", 1, 0)) AS ?wildfireCount)\nWHERE {\n  ?state goo:statePostalCode ?postalCode .\n  FILTER (?postalCode IN (\"FL\", \"CA\"))\n  ?event a goo:StormEventRecord ;\n         goo:stormEventType ?type ;\n         goo:occurredInState ?state .\n  OPTIONAL { ?state rdfs:label ?stateLabel }\n}\nGROUP BY ?state ?stateLabel\nLIMIT 10"
+        }
+      ]
+    },
+    {
+      "qid": 1000031,
+      "question": "Which storm events in Florida started before same-county EAGLE-I records that later exceeded 50,000 outages on the same day?",
+      "template_id": "T005",
+      "template_family": "event_window_outage_threshold",
+      "primary_category": "Event sequence",
+      "spatiotemporal_axis": "spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?event ?type ?eventStart ?county ?rec ?date ?numOutages\nWHERE {\n  ?state goo:statePostalCode \"FL\" .\n  ?event a goo:StormEventRecord ;\n         goo:stormEventType ?type ;\n         goo:eventStartTime ?eventStart ;\n         goo:occurredInCounty ?county ;\n         goo:occurredInState ?state .\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (?numOutages > 50000)\n  FILTER (?eventStart < ?date)\n  FILTER (SUBSTR(STR(?eventStart), 1, 10) = SUBSTR(STR(?date), 1, 10))\n}\nORDER BY DESC(?numOutages)\nLIMIT 10",
+      "sparql_interpretations": [
+        {
+          "label": "Same calendar day as the storm start",
+          "ambiguity_dimensions": [
+            "temporal"
+          ],
+          "rationale": "\"On the same day\" is read as the outage snapshot sharing the calendar date of the storm event's start.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?event ?type ?eventStart ?county ?rec ?date ?numOutages\nWHERE {\n  ?state goo:statePostalCode \"FL\" .\n  ?event a goo:StormEventRecord ;\n         goo:stormEventType ?type ;\n         goo:eventStartTime ?eventStart ;\n         goo:occurredInCounty ?county ;\n         goo:occurredInState ?state .\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (?numOutages > 50000)\n  FILTER (?eventStart < ?date)\n  FILTER (SUBSTR(STR(?eventStart), 1, 10) = SUBSTR(STR(?date), 1, 10))\n}\nORDER BY DESC(?numOutages)\nLIMIT 10"
+        },
+        {
+          "label": "Within twenty-four hours after the storm start",
+          "ambiguity_dimensions": [
+            "temporal"
+          ],
+          "rationale": "A rolling twenty-four hour window keeps events that begin late in the day and drive outages past midnight, which a calendar-day match discards.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?event ?type ?eventStart ?county ?rec ?date ?numOutages\nWHERE {\n  ?state goo:statePostalCode \"FL\" .\n  ?event a goo:StormEventRecord ;\n         goo:stormEventType ?type ;\n         goo:eventStartTime ?eventStart ;\n         goo:occurredInCounty ?county ;\n         goo:occurredInState ?state .\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (?numOutages > 50000)\n  FILTER (?date > ?eventStart && ?date <= ?eventStart + \"P1D\"^^xsd:dayTimeDuration)\n}\nORDER BY DESC(?numOutages)\nLIMIT 10"
+        }
+      ]
+    },
+    {
+      "qid": 1000032,
+      "question": "Which NTL images and severity maps provide multimodal evidence for Florida county outage records above 100,000 during the Irma response window?",
+      "template_id": "T004",
+      "template_family": "multimodal_correspondence",
+      "primary_category": "Multimodal evidence",
+      "spatiotemporal_axis": "spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel ?rec ?date ?numOutages ?image ?acqDateTime ?map\nWHERE {\n  ?irma a goo:HurricaneEventRecord ;\n        rdfs:label ?irmaLabel ;\n        goo:eventStartTime ?irmaStart ;\n        goo:eventEndTime ?irmaEnd .\n  FILTER (CONTAINS(UCASE(STR(?irmaLabel)), \"IRMA\") && YEAR(?irmaStart) = 2017)\n  ?state goo:statePostalCode \"FL\" .\n  ?county a goo:County ;\n          goo:locatedInState ?state .\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (?numOutages > 100000)\n  FILTER (?date >= ?irmaStart && ?date <= ?irmaEnd)\n  ?image a goo:NTLImage ;\n         goo:representsCounty ?county ;\n         goo:acquisitionDateTime ?acqDateTime .\n  FILTER (SUBSTR(STR(?acqDateTime), 1, 10) = SUBSTR(STR(?date), 1, 10))\n  OPTIONAL { ?image goo:hasOutageMap ?map }\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nORDER BY DESC(?numOutages)\nLIMIT 10",
+      "sparql_interpretations": [
+        {
+          "label": "Response window bounded by Irma's recorded event interval",
+          "ambiguity_dimensions": [
+            "temporal"
+          ],
+          "rationale": "The window is grounded in the graph by using Hurricane Irma's own start and end times.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel ?rec ?date ?numOutages ?image ?acqDateTime ?map\nWHERE {\n  ?irma a goo:HurricaneEventRecord ;\n        rdfs:label ?irmaLabel ;\n        goo:eventStartTime ?irmaStart ;\n        goo:eventEndTime ?irmaEnd .\n  FILTER (CONTAINS(UCASE(STR(?irmaLabel)), \"IRMA\") && YEAR(?irmaStart) = 2017)\n  ?state goo:statePostalCode \"FL\" .\n  ?county a goo:County ;\n          goo:locatedInState ?state .\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (?numOutages > 100000)\n  FILTER (?date >= ?irmaStart && ?date <= ?irmaEnd)\n  ?image a goo:NTLImage ;\n         goo:representsCounty ?county ;\n         goo:acquisitionDateTime ?acqDateTime .\n  FILTER (SUBSTR(STR(?acqDateTime), 1, 10) = SUBSTR(STR(?date), 1, 10))\n  OPTIONAL { ?image goo:hasOutageMap ?map }\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nORDER BY DESC(?numOutages)\nLIMIT 10"
+        },
+        {
+          "label": "Response window extended through the end of September 2017",
+          "ambiguity_dimensions": [
+            "temporal"
+          ],
+          "rationale": "A \"response window\" normally outlasts the storm track, so restoration-period evidence through 30 September 2017 is included.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel ?rec ?date ?numOutages ?image ?acqDateTime ?map\nWHERE {\n  ?state goo:statePostalCode \"FL\" .\n  ?county a goo:County ;\n          goo:locatedInState ?state .\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (?numOutages > 100000)\n  FILTER (?date >= \"2017-09-06T00:00:00Z\"^^xsd:dateTime && ?date < \"2017-10-01T00:00:00Z\"^^xsd:dateTime)\n  ?image a goo:NTLImage ;\n         goo:representsCounty ?county ;\n         goo:acquisitionDateTime ?acqDateTime .\n  FILTER (SUBSTR(STR(?acqDateTime), 1, 10) = SUBSTR(STR(?date), 1, 10))\n  OPTIONAL { ?image goo:hasOutageMap ?map }\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nORDER BY DESC(?numOutages)\nLIMIT 10"
+        }
+      ]
+    },
+    {
+      "qid": 1000033,
+      "question": "If Fort Myers's County's outage impact extended to neighboring counties during Hurricane Ian, which neighboring counties had high social vulnerability and high recorded outages?",
+      "template_id": "T005",
+      "template_family": "event_window_outage_threshold",
+      "primary_category": "Scenario / what-if",
+      "spatiotemporal_axis": "spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?neighbor ?neighborLabel (MAX(?svi) AS ?sviScore) (MAX(?numOutages) AS ?peakOutages)\nWHERE {\n  ?lee goo:fipsCode \"12071\" ;\n       goo:neighboringCounties ?neighbor .\n  ?ian a goo:HurricaneEventRecord ;\n       rdfs:label ?ianLabel ;\n       goo:eventStartTime ?ianStart ;\n       goo:eventEndTime ?ianEnd .\n  FILTER (CONTAINS(UCASE(STR(?ianLabel)), \"IAN\") && YEAR(?ianStart) = 2022)\n  ?sviRec a goo:SVIRecord ;\n          goo:representsCounty ?neighbor ;\n          goo:sviOverallScore ?svi .\n  FILTER (?svi >= 0.75)\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?neighbor ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (?date >= ?ianStart && ?date <= ?ianEnd)\n  FILTER (?numOutages > 10000)\n  OPTIONAL { ?neighbor rdfs:label ?neighborLabel }\n}\nGROUP BY ?neighbor ?neighborLabel\nORDER BY DESC(?peakOutages)\nLIMIT 10",
+      "sparql_interpretations": [
+        {
+          "label": "High vulnerability at SVI 0.75 with outages above 10,000",
+          "ambiguity_dimensions": [
+            "semantic"
+          ],
+          "rationale": "\"High\" is taken as the conventional upper-quartile SVI cut with a moderate outage floor.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?neighbor ?neighborLabel (MAX(?svi) AS ?sviScore) (MAX(?numOutages) AS ?peakOutages)\nWHERE {\n  ?lee goo:fipsCode \"12071\" ;\n       goo:neighboringCounties ?neighbor .\n  ?ian a goo:HurricaneEventRecord ;\n       rdfs:label ?ianLabel ;\n       goo:eventStartTime ?ianStart ;\n       goo:eventEndTime ?ianEnd .\n  FILTER (CONTAINS(UCASE(STR(?ianLabel)), \"IAN\") && YEAR(?ianStart) = 2022)\n  ?sviRec a goo:SVIRecord ;\n          goo:representsCounty ?neighbor ;\n          goo:sviOverallScore ?svi .\n  FILTER (?svi >= 0.75)\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?neighbor ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (?date >= ?ianStart && ?date <= ?ianEnd)\n  FILTER (?numOutages > 10000)\n  OPTIONAL { ?neighbor rdfs:label ?neighborLabel }\n}\nGROUP BY ?neighbor ?neighborLabel\nORDER BY DESC(?peakOutages)\nLIMIT 10"
+        },
+        {
+          "label": "Top-decile vulnerability at SVI 0.90 with outages above 50,000",
+          "ambiguity_dimensions": [
+            "semantic"
+          ],
+          "rationale": "A stricter reading of \"high social vulnerability and high recorded outages\" uses the top-decile SVI cut and a much larger outage floor.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?neighbor ?neighborLabel (MAX(?svi) AS ?sviScore) (MAX(?numOutages) AS ?peakOutages)\nWHERE {\n  ?lee goo:fipsCode \"12071\" ;\n       goo:neighboringCounties ?neighbor .\n  ?ian a goo:HurricaneEventRecord ;\n       rdfs:label ?ianLabel ;\n       goo:eventStartTime ?ianStart ;\n       goo:eventEndTime ?ianEnd .\n  FILTER (CONTAINS(UCASE(STR(?ianLabel)), \"IAN\") && YEAR(?ianStart) = 2022)\n  ?sviRec a goo:SVIRecord ;\n          goo:representsCounty ?neighbor ;\n          goo:sviOverallScore ?svi .\n  FILTER (?svi >= 0.90)\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?neighbor ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (?date >= ?ianStart && ?date <= ?ianEnd)\n  FILTER (?numOutages > 50000)\n  OPTIONAL { ?neighbor rdfs:label ?neighborLabel }\n}\nGROUP BY ?neighbor ?neighborLabel\nORDER BY DESC(?peakOutages)\nLIMIT 10"
+        }
+      ]
+    },
+    {
+      "qid": 1000034,
+      "question": "Which Atlantic and Pacific hurricanes lasted more than three days and reached maximum sustained winds of an extremely powerful cyclone?",
+      "template_id": "T002",
+      "template_family": "temporal_interval_filter",
+      "primary_category": "Temporal interval",
+      "spatiotemporal_axis": "spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?hurricane ?name ?basin ?start ?end (MAX(?wind) AS ?peakWind)\nWHERE {\n  ?hurricane a goo:HurricaneEventRecord ;\n             rdfs:label ?name ;\n             goo:basin ?basin ;\n             goo:eventStartTime ?start ;\n             goo:eventEndTime ?end ;\n             goo:maxSustainedWindSpeed ?wind .\n  FILTER (UCASE(STR(?basin)) IN (\"AL\", \"ATL\", \"EP\", \"EPAC\", \"CP\"))\n  FILTER ((?end - ?start) > \"P3D\"^^xsd:dayTimeDuration)\n  FILTER (?wind >= 113)\n}\nGROUP BY ?hurricane ?name ?basin ?start ?end\nORDER BY DESC(?peakWind)\nLIMIT 10",
+      "sparql_interpretations": [
+        {
+          "label": "Extremely powerful read as Category 4 or above",
+          "ambiguity_dimensions": [
+            "semantic"
+          ],
+          "rationale": "The Saffir-Simpson threshold for Category 4, 113 knots, is the usual cut for an extremely powerful hurricane.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?hurricane ?name ?basin ?start ?end (MAX(?wind) AS ?peakWind)\nWHERE {\n  ?hurricane a goo:HurricaneEventRecord ;\n             rdfs:label ?name ;\n             goo:basin ?basin ;\n             goo:eventStartTime ?start ;\n             goo:eventEndTime ?end ;\n             goo:maxSustainedWindSpeed ?wind .\n  FILTER (UCASE(STR(?basin)) IN (\"AL\", \"ATL\", \"EP\", \"EPAC\", \"CP\"))\n  FILTER ((?end - ?start) > \"P3D\"^^xsd:dayTimeDuration)\n  FILTER (?wind >= 113)\n}\nGROUP BY ?hurricane ?name ?basin ?start ?end\nORDER BY DESC(?peakWind)\nLIMIT 10"
+        },
+        {
+          "label": "Extremely powerful read as Category 5",
+          "ambiguity_dimensions": [
+            "semantic"
+          ],
+          "rationale": "The superlative can be reserved for Category 5 storms at 137 knots and above, which materially shrinks the result set.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?hurricane ?name ?basin ?start ?end (MAX(?wind) AS ?peakWind)\nWHERE {\n  ?hurricane a goo:HurricaneEventRecord ;\n             rdfs:label ?name ;\n             goo:basin ?basin ;\n             goo:eventStartTime ?start ;\n             goo:eventEndTime ?end ;\n             goo:maxSustainedWindSpeed ?wind .\n  FILTER (UCASE(STR(?basin)) IN (\"AL\", \"ATL\", \"EP\", \"EPAC\", \"CP\"))\n  FILTER ((?end - ?start) > \"P3D\"^^xsd:dayTimeDuration)\n  FILTER (?wind >= 137)\n}\nGROUP BY ?hurricane ?name ?basin ?start ?end\nORDER BY DESC(?peakWind)\nLIMIT 10"
+        }
+      ]
+    },
+    {
+      "qid": 1000035,
+      "question": "Which counties in the state bordering Alabama and Georgia had an SVI overall score of at least 0.8 in the year before 2023 and a number of storm events recorded that same year?",
+      "template_id": "T007",
+      "template_family": "storm_event_svi_county_threshold",
+      "primary_category": "Spatial containment",
+      "spatiotemporal_axis": "spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel ?state ?svi (COUNT(DISTINCT ?event) AS ?stormEventCount)\nWHERE {\n  ?alabama goo:statePostalCode \"AL\" ;\n           goo:neighboringStates ?state .\n  ?georgia goo:statePostalCode \"GA\" ;\n           goo:neighboringStates ?state .\n  ?county a goo:County ;\n          goo:locatedInState ?state .\n  ?sviRec a goo:SVIRecord ;\n          goo:representsCounty ?county ;\n          goo:sviYear 2022 ;\n          goo:sviOverallScore ?svi .\n  FILTER (?svi >= 0.8)\n  ?event a goo:StormEventRecord ;\n         goo:occurredInCounty ?county ;\n         goo:eventStartTime ?eventStart .\n  FILTER (?eventStart >= \"2022-01-01T00:00:00Z\"^^xsd:dateTime && ?eventStart < \"2023-01-01T00:00:00Z\"^^xsd:dateTime)\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nGROUP BY ?county ?countyLabel ?state ?svi\nORDER BY DESC(?stormEventCount)\nLIMIT 10",
+      "sparql_interpretations": [
+        {
+          "label": "Bordering state resolved from the adjacency graph",
+          "ambiguity_dimensions": [
+            "spatial"
+          ],
+          "rationale": "Both Florida and Tennessee border Alabama and Georgia, so the state is left to the ontology's goo:neighboringStates adjacency rather than assumed.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel ?state ?svi (COUNT(DISTINCT ?event) AS ?stormEventCount)\nWHERE {\n  ?alabama goo:statePostalCode \"AL\" ;\n           goo:neighboringStates ?state .\n  ?georgia goo:statePostalCode \"GA\" ;\n           goo:neighboringStates ?state .\n  ?county a goo:County ;\n          goo:locatedInState ?state .\n  ?sviRec a goo:SVIRecord ;\n          goo:representsCounty ?county ;\n          goo:sviYear 2022 ;\n          goo:sviOverallScore ?svi .\n  FILTER (?svi >= 0.8)\n  ?event a goo:StormEventRecord ;\n         goo:occurredInCounty ?county ;\n         goo:eventStartTime ?eventStart .\n  FILTER (?eventStart >= \"2022-01-01T00:00:00Z\"^^xsd:dateTime && ?eventStart < \"2023-01-01T00:00:00Z\"^^xsd:dateTime)\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nGROUP BY ?county ?countyLabel ?state ?svi\nORDER BY DESC(?stormEventCount)\nLIMIT 10"
+        },
+        {
+          "label": "Bordering state taken as Florida",
+          "ambiguity_dimensions": [
+            "spatial"
+          ],
+          "rationale": "Given the benchmark's Florida-centred outage focus, the intended state is most likely Florida specifically.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel ?svi (COUNT(DISTINCT ?event) AS ?stormEventCount)\nWHERE {\n  ?state goo:statePostalCode \"FL\" .\n  ?county a goo:County ;\n          goo:locatedInState ?state .\n  ?sviRec a goo:SVIRecord ;\n          goo:representsCounty ?county ;\n          goo:sviYear 2022 ;\n          goo:sviOverallScore ?svi .\n  FILTER (?svi >= 0.8)\n  ?event a goo:StormEventRecord ;\n         goo:occurredInCounty ?county ;\n         goo:eventStartTime ?eventStart .\n  FILTER (?eventStart >= \"2022-01-01T00:00:00Z\"^^xsd:dateTime && ?eventStart < \"2023-01-01T00:00:00Z\"^^xsd:dateTime)\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nGROUP BY ?county ?countyLabel ?svi\nORDER BY DESC(?stormEventCount)\nLIMIT 10"
+        }
+      ]
+    },
+    {
+      "qid": 1000036,
+      "question": "For the administrative divisions in the U.S. with the highest Social Vulnerability Indexes, what was their SVI at the start of the new millennium, then one decade later, then one decade after that, and what was their population increase in those two decades, and their poverty levels?",
+      "template_id": "T008",
+      "template_family": "longitudinal_svi_population_change",
+      "primary_category": "Temporal interval",
+      "spatiotemporal_axis": "spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel ?svi2000 ?svi2010 ?svi2020 ?pop2000 ?pop2020 ((?pop2020 - ?pop2000) AS ?populationChange) ?povertyRate2020\nWHERE {\n  ?county a goo:County .\n  ?rec2000 a goo:SVIRecord ;\n           goo:representsCounty ?county ;\n           goo:sviYear 2000 ;\n           goo:sviOverallScore ?svi2000 ;\n           goo:totalPopulation ?pop2000 .\n  ?rec2010 a goo:SVIRecord ;\n           goo:representsCounty ?county ;\n           goo:sviYear 2010 ;\n           goo:sviOverallScore ?svi2010 .\n  ?rec2020 a goo:SVIRecord ;\n           goo:representsCounty ?county ;\n           goo:sviYear 2020 ;\n           goo:sviOverallScore ?svi2020 ;\n           goo:totalPopulation ?pop2020 ;\n           goo:povertyRate ?povertyRate2020 .\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nORDER BY DESC(?svi2020)\nLIMIT 10",
+      "sparql_interpretations": [
+        {
+          "label": "Highest vulnerability judged by the final 2020 score",
+          "ambiguity_dimensions": [
+            "temporal"
+          ],
+          "rationale": "\"With the highest Social Vulnerability Indexes\" is read as ranking on the most recent score in the requested series.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel ?svi2000 ?svi2010 ?svi2020 ?pop2000 ?pop2020 ((?pop2020 - ?pop2000) AS ?populationChange) ?povertyRate2020\nWHERE {\n  ?county a goo:County .\n  ?rec2000 a goo:SVIRecord ;\n           goo:representsCounty ?county ;\n           goo:sviYear 2000 ;\n           goo:sviOverallScore ?svi2000 ;\n           goo:totalPopulation ?pop2000 .\n  ?rec2010 a goo:SVIRecord ;\n           goo:representsCounty ?county ;\n           goo:sviYear 2010 ;\n           goo:sviOverallScore ?svi2010 .\n  ?rec2020 a goo:SVIRecord ;\n           goo:representsCounty ?county ;\n           goo:sviYear 2020 ;\n           goo:sviOverallScore ?svi2020 ;\n           goo:totalPopulation ?pop2020 ;\n           goo:povertyRate ?povertyRate2020 .\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nORDER BY DESC(?svi2020)\nLIMIT 10"
+        },
+        {
+          "label": "Highest vulnerability judged by the mean across the three vintages",
+          "ambiguity_dimensions": [
+            "temporal",
+            "semantic"
+          ],
+          "rationale": "Ranking on the average of the 2000, 2010, and 2020 scores selects persistently vulnerable counties rather than those high in one year.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel ?svi2000 ?svi2010 ?svi2020 ((?svi2000 + ?svi2010 + ?svi2020) / 3 AS ?meanSVI) ?pop2000 ?pop2020 ((?pop2020 - ?pop2000) AS ?populationChange) ?povertyRate2020\nWHERE {\n  ?county a goo:County .\n  ?rec2000 a goo:SVIRecord ;\n           goo:representsCounty ?county ;\n           goo:sviYear 2000 ;\n           goo:sviOverallScore ?svi2000 ;\n           goo:totalPopulation ?pop2000 .\n  ?rec2010 a goo:SVIRecord ;\n           goo:representsCounty ?county ;\n           goo:sviYear 2010 ;\n           goo:sviOverallScore ?svi2010 .\n  ?rec2020 a goo:SVIRecord ;\n           goo:representsCounty ?county ;\n           goo:sviYear 2020 ;\n           goo:sviOverallScore ?svi2020 ;\n           goo:totalPopulation ?pop2020 ;\n           goo:povertyRate ?povertyRate2020 .\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nORDER BY DESC((?svi2000 + ?svi2010 + ?svi2020) / 3)\nLIMIT 10"
+        }
+      ]
+    },
+    {
+      "qid": 1000037,
+      "question": "Which states have the highest number of hurricane landfalls across all years, and what is each state’s average county-level SVI overall score?",
+      "template_id": "T009",
+      "template_family": "hurricane_landfall_ranking_with_state_svi",
+      "primary_category": "Spatial containment",
+      "spatiotemporal_axis": "spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?state ?stateLabel ?landfallCount ?avgSVI\nWHERE {\n  {\n    SELECT ?state (COUNT(DISTINCT ?h) AS ?landfallCount)\n    WHERE {\n      ?c a goo:County ;\n         goo:locatedInState ?state ;\n         goo:lat ?cLat ;\n         goo:lon ?cLon .\n      ?h a goo:HurricaneEventRecord ;\n         goo:hasTrackRecord ?t .\n      ?t goo:lat ?tLat ;\n         goo:lon ?tLon ;\n         goo:status ?st .\n      FILTER (UCASE(STR(?st)) = \"HU\")\n      FILTER (ABS(?tLat - ?cLat) <= 0.5 && ABS(?tLon - ?cLon) <= 0.5)\n    }\n    GROUP BY ?state\n  }\n  {\n    SELECT ?state (AVG(?svi) AS ?avgSVI)\n    WHERE {\n      ?c2 a goo:County ;\n          goo:locatedInState ?state .\n      ?sviRec a goo:SVIRecord ;\n              goo:representsCounty ?c2 ;\n              goo:sviOverallScore ?svi .\n    }\n    GROUP BY ?state\n  }\n  OPTIONAL { ?state rdfs:label ?stateLabel }\n}\nORDER BY DESC(?landfallCount)\nLIMIT 10",
+      "sparql_interpretations": [
+        {
+          "label": "Landfalls counted as distinct storms within half a degree of a county",
+          "ambiguity_dimensions": [
+            "spatial"
+          ],
+          "rationale": "Each storm is counted once per state when any hurricane-status track fix falls within roughly fifty kilometres of a county centroid.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?state ?stateLabel ?landfallCount ?avgSVI\nWHERE {\n  {\n    SELECT ?state (COUNT(DISTINCT ?h) AS ?landfallCount)\n    WHERE {\n      ?c a goo:County ;\n         goo:locatedInState ?state ;\n         goo:lat ?cLat ;\n         goo:lon ?cLon .\n      ?h a goo:HurricaneEventRecord ;\n         goo:hasTrackRecord ?t .\n      ?t goo:lat ?tLat ;\n         goo:lon ?tLon ;\n         goo:status ?st .\n      FILTER (UCASE(STR(?st)) = \"HU\")\n      FILTER (ABS(?tLat - ?cLat) <= 0.5 && ABS(?tLon - ?cLon) <= 0.5)\n    }\n    GROUP BY ?state\n  }\n  {\n    SELECT ?state (AVG(?svi) AS ?avgSVI)\n    WHERE {\n      ?c2 a goo:County ;\n          goo:locatedInState ?state .\n      ?sviRec a goo:SVIRecord ;\n              goo:representsCounty ?c2 ;\n              goo:sviOverallScore ?svi .\n    }\n    GROUP BY ?state\n  }\n  OPTIONAL { ?state rdfs:label ?stateLabel }\n}\nORDER BY DESC(?landfallCount)\nLIMIT 10"
+        },
+        {
+          "label": "Landfalls counted as distinct coastal approach days within one degree",
+          "ambiguity_dimensions": [
+            "spatiotemporal"
+          ],
+          "rationale": "Counting distinct storm-days at a wider radius credits a state once per landfall episode rather than once per storm, changing the ranking for multi-landfall systems.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?state ?stateLabel ?landfallCount ?avgSVI\nWHERE {\n  {\n    SELECT ?state (COUNT(DISTINCT ?stormDay) AS ?landfallCount)\n    WHERE {\n      ?c a goo:County ;\n         goo:locatedInState ?state ;\n         goo:lat ?cLat ;\n         goo:lon ?cLon .\n      ?h a goo:HurricaneEventRecord ;\n         goo:hasTrackRecord ?t .\n      ?t goo:recordDateTime ?tt ;\n         goo:lat ?tLat ;\n         goo:lon ?tLon ;\n         goo:status ?st .\n      FILTER (UCASE(STR(?st)) = \"HU\")\n      FILTER (ABS(?tLat - ?cLat) <= 1.0 && ABS(?tLon - ?cLon) <= 1.0)\n      BIND(CONCAT(STR(?h), \"|\", SUBSTR(STR(?tt), 1, 10)) AS ?stormDay)\n    }\n    GROUP BY ?state\n  }\n  {\n    SELECT ?state (AVG(?svi) AS ?avgSVI)\n    WHERE {\n      ?c2 a goo:County ;\n          goo:locatedInState ?state .\n      ?sviRec a goo:SVIRecord ;\n              goo:representsCounty ?c2 ;\n              goo:sviOverallScore ?svi .\n    }\n    GROUP BY ?state\n  }\n  OPTIONAL { ?state rdfs:label ?stateLabel }\n}\nORDER BY DESC(?landfallCount)\nLIMIT 10"
+        }
+      ]
+    },
+    {
+      "qid": 1000038,
+      "question": "On the day of the Moore tornado, how many tornado records occurred within 50 km of Cleveland County, Oklahoma, and what were their EF ratings and injury counts?",
+      "template_id": "T005",
+      "template_family": "event_window_outage_threshold",
+      "primary_category": "Spatial proximity",
+      "spatiotemporal_axis": "spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX geosparql: <http://www.opengis.net/ont/geosparql#>\nPREFIX geof: <http://www.opengis.net/def/function/geosparql/>\nPREFIX units: <http://www.opengis.net/def/uom/OGC/1.0/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?tornado ?tornadoCounty ?fScale ?injuries ?startTime ?tornadoCount\nWHERE {\n  {\n    SELECT (COUNT(DISTINCT ?t) AS ?tornadoCount)\n    WHERE {\n      ?target goo:fipsCode \"40027\" ;\n              geosparql:hasGeometry/geosparql:asWKT ?targetGeom .\n      ?c a goo:County ;\n         geosparql:hasGeometry/geosparql:asWKT ?cGeom .\n      ?t a goo:TornadoEventRecord ;\n         goo:occurredInCounty ?c ;\n         goo:eventStartTime ?ts .\n      FILTER (?ts >= \"2013-05-20T00:00:00Z\"^^xsd:dateTime && ?ts < \"2013-05-21T00:00:00Z\"^^xsd:dateTime)\n      FILTER (geof:distance(?targetGeom, ?cGeom, units:metre) <= 50000)\n    }\n  }\n  ?cleveland goo:fipsCode \"40027\" ;\n             geosparql:hasGeometry/geosparql:asWKT ?clevelandGeom .\n  ?tornadoCounty a goo:County ;\n                 geosparql:hasGeometry/geosparql:asWKT ?countyGeom .\n  ?tornado a goo:TornadoEventRecord ;\n           goo:occurredInCounty ?tornadoCounty ;\n           goo:eventStartTime ?startTime .\n  FILTER (?startTime >= \"2013-05-20T00:00:00Z\"^^xsd:dateTime && ?startTime < \"2013-05-21T00:00:00Z\"^^xsd:dateTime)\n  FILTER (geof:distance(?clevelandGeom, ?countyGeom, units:metre) <= 50000)\n  OPTIONAL { ?tornado goo:torFScale ?fScale }\n  OPTIONAL { ?tornado goo:injuriesDirect ?injuries }\n}\nORDER BY ?startTime\nLIMIT 10",
+      "sparql_interpretations": [
+        {
+          "label": "Fifty kilometres measured with GeoSPARQL geometries",
+          "ambiguity_dimensions": [
+            "spatial"
+          ],
+          "rationale": "Counties are geosparql:Feature instances, so the 50 km limit is applied directly with geof:distance over their WKT geometries.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX geosparql: <http://www.opengis.net/ont/geosparql#>\nPREFIX geof: <http://www.opengis.net/def/function/geosparql/>\nPREFIX units: <http://www.opengis.net/def/uom/OGC/1.0/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?tornado ?tornadoCounty ?fScale ?injuries ?startTime ?tornadoCount\nWHERE {\n  {\n    SELECT (COUNT(DISTINCT ?t) AS ?tornadoCount)\n    WHERE {\n      ?target goo:fipsCode \"40027\" ;\n              geosparql:hasGeometry/geosparql:asWKT ?targetGeom .\n      ?c a goo:County ;\n         geosparql:hasGeometry/geosparql:asWKT ?cGeom .\n      ?t a goo:TornadoEventRecord ;\n         goo:occurredInCounty ?c ;\n         goo:eventStartTime ?ts .\n      FILTER (?ts >= \"2013-05-20T00:00:00Z\"^^xsd:dateTime && ?ts < \"2013-05-21T00:00:00Z\"^^xsd:dateTime)\n      FILTER (geof:distance(?targetGeom, ?cGeom, units:metre) <= 50000)\n    }\n  }\n  ?cleveland goo:fipsCode \"40027\" ;\n             geosparql:hasGeometry/geosparql:asWKT ?clevelandGeom .\n  ?tornadoCounty a goo:County ;\n                 geosparql:hasGeometry/geosparql:asWKT ?countyGeom .\n  ?tornado a goo:TornadoEventRecord ;\n           goo:occurredInCounty ?tornadoCounty ;\n           goo:eventStartTime ?startTime .\n  FILTER (?startTime >= \"2013-05-20T00:00:00Z\"^^xsd:dateTime && ?startTime < \"2013-05-21T00:00:00Z\"^^xsd:dateTime)\n  FILTER (geof:distance(?clevelandGeom, ?countyGeom, units:metre) <= 50000)\n  OPTIONAL { ?tornado goo:torFScale ?fScale }\n  OPTIONAL { ?tornado goo:injuriesDirect ?injuries }\n}\nORDER BY ?startTime\nLIMIT 10"
+        },
+        {
+          "label": "Fifty kilometres approximated from county centroid coordinates",
+          "ambiguity_dimensions": [
+            "spatial"
+          ],
+          "rationale": "Where geometries are absent the same radius can be approximated from goo:lat and goo:lon, using degree offsets equivalent to 50 km at this latitude.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?tornado ?tornadoCounty ?fScale ?injuries ?startTime ?tornadoCount\nWHERE {\n  {\n    SELECT (COUNT(DISTINCT ?t) AS ?tornadoCount)\n    WHERE {\n      ?target goo:fipsCode \"40027\" ;\n              goo:lat ?targetLat ;\n              goo:lon ?targetLon .\n      ?c a goo:County ;\n         goo:lat ?cLat ;\n         goo:lon ?cLon .\n      ?t a goo:TornadoEventRecord ;\n         goo:occurredInCounty ?c ;\n         goo:eventStartTime ?ts .\n      FILTER (?ts >= \"2013-05-20T00:00:00Z\"^^xsd:dateTime && ?ts < \"2013-05-21T00:00:00Z\"^^xsd:dateTime)\n      FILTER (ABS(?cLat - ?targetLat) <= 0.45 && ABS(?cLon - ?targetLon) <= 0.55)\n    }\n  }\n  ?cleveland goo:fipsCode \"40027\" ;\n             goo:lat ?clevelandLat ;\n             goo:lon ?clevelandLon .\n  ?tornadoCounty a goo:County ;\n                 goo:lat ?countyLat ;\n                 goo:lon ?countyLon .\n  ?tornado a goo:TornadoEventRecord ;\n           goo:occurredInCounty ?tornadoCounty ;\n           goo:eventStartTime ?startTime .\n  FILTER (?startTime >= \"2013-05-20T00:00:00Z\"^^xsd:dateTime && ?startTime < \"2013-05-21T00:00:00Z\"^^xsd:dateTime)\n  FILTER (ABS(?countyLat - ?clevelandLat) <= 0.45 && ABS(?countyLon - ?clevelandLon) <= 0.55)\n  OPTIONAL { ?tornado goo:torFScale ?fScale }\n  OPTIONAL { ?tornado goo:injuriesDirect ?injuries }\n}\nORDER BY ?startTime\nLIMIT 10"
+        }
+      ]
+    },
+    {
+      "qid": 1000039,
+      "question": "Which NTL images and outage-severity maps provide multimodal evidence for Florida county outage records above 250,000 during Hurricane Ian's immediate landfall impact window?",
+      "template_id": "T004",
+      "template_family": "multimodal_correspondence",
+      "primary_category": "Multimodal evidence",
+      "spatiotemporal_axis": "spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel ?rec ?date ?numOutages ?image ?acqDateTime ?map\nWHERE {\n  ?state goo:statePostalCode \"FL\" .\n  ?county a goo:County ;\n          goo:locatedInState ?state .\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (?numOutages > 250000)\n  FILTER (?date >= \"2022-09-28T00:00:00Z\"^^xsd:dateTime && ?date < \"2022-10-01T00:00:00Z\"^^xsd:dateTime)\n  ?image a goo:NTLImage ;\n         goo:representsCounty ?county ;\n         goo:acquisitionDateTime ?acqDateTime .\n  FILTER (SUBSTR(STR(?acqDateTime), 1, 10) = SUBSTR(STR(?date), 1, 10))\n  OPTIONAL { ?image goo:hasOutageMap ?map }\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nORDER BY DESC(?numOutages)\nLIMIT 10",
+      "sparql_interpretations": [
+        {
+          "label": "Immediate window as landfall day plus seventy-two hours",
+          "ambiguity_dimensions": [
+            "temporal"
+          ],
+          "rationale": "\"Immediate landfall impact window\" is read narrowly as 28-30 September 2022, the three days from Ian's Florida landfall.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel ?rec ?date ?numOutages ?image ?acqDateTime ?map\nWHERE {\n  ?state goo:statePostalCode \"FL\" .\n  ?county a goo:County ;\n          goo:locatedInState ?state .\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (?numOutages > 250000)\n  FILTER (?date >= \"2022-09-28T00:00:00Z\"^^xsd:dateTime && ?date < \"2022-10-01T00:00:00Z\"^^xsd:dateTime)\n  ?image a goo:NTLImage ;\n         goo:representsCounty ?county ;\n         goo:acquisitionDateTime ?acqDateTime .\n  FILTER (SUBSTR(STR(?acqDateTime), 1, 10) = SUBSTR(STR(?date), 1, 10))\n  OPTIONAL { ?image goo:hasOutageMap ?map }\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nORDER BY DESC(?numOutages)\nLIMIT 10"
+        },
+        {
+          "label": "Immediate window bounded by Ian's recorded event interval",
+          "ambiguity_dimensions": [
+            "temporal"
+          ],
+          "rationale": "The window can instead be grounded in the graph using Hurricane Ian's own start and end times rather than a fixed three-day span.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel ?rec ?date ?numOutages ?image ?acqDateTime ?map\nWHERE {\n  ?ian a goo:HurricaneEventRecord ;\n       rdfs:label ?ianLabel ;\n       goo:eventStartTime ?ianStart ;\n       goo:eventEndTime ?ianEnd .\n  FILTER (CONTAINS(UCASE(STR(?ianLabel)), \"IAN\") && YEAR(?ianStart) = 2022)\n  ?state goo:statePostalCode \"FL\" .\n  ?county a goo:County ;\n          goo:locatedInState ?state .\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?county ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (?numOutages > 250000)\n  FILTER (?date >= ?ianStart && ?date <= ?ianEnd)\n  ?image a goo:NTLImage ;\n         goo:representsCounty ?county ;\n         goo:acquisitionDateTime ?acqDateTime .\n  FILTER (SUBSTR(STR(?acqDateTime), 1, 10) = SUBSTR(STR(?date), 1, 10))\n  OPTIONAL { ?image goo:hasOutageMap ?map }\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nORDER BY DESC(?numOutages)\nLIMIT 10"
+        }
+      ]
+    },
+    {
+      "qid": 1000040,
+      "question": "If the county where Hurricane Helene made landfall's outage impact propagated to neighboring counties, which neighboring counties' latest SVI overall scores were substantial and had outage records above 10,000 during the immediate landfall window?",
+      "template_id": "T005",
+      "template_family": "event_window_outage_threshold",
+      "primary_category": "Scenario / what-if",
+      "spatiotemporal_axis": "spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?neighbor ?neighborLabel ?sviYear ?svi (MAX(?numOutages) AS ?peakOutages)\nWHERE {\n  ?helene a goo:HurricaneEventRecord ;\n          rdfs:label ?heleneLabel ;\n          goo:hasTrackRecord ?track .\n  FILTER (CONTAINS(UCASE(STR(?heleneLabel)), \"HELENE\"))\n  ?track goo:recordDateTime ?trackTime ;\n         goo:lat ?trackLat ;\n         goo:lon ?trackLon ;\n         goo:status ?status .\n  FILTER (YEAR(?trackTime) = 2024 && UCASE(STR(?status)) = \"HU\")\n  ?state goo:statePostalCode \"FL\" .\n  ?landfallCounty a goo:County ;\n                  goo:locatedInState ?state ;\n                  goo:lat ?countyLat ;\n                  goo:lon ?countyLon ;\n                  goo:neighboringCounties ?neighbor .\n  FILTER (ABS(?trackLat - ?countyLat) <= 0.5 && ABS(?trackLon - ?countyLon) <= 0.5)\n  ?sviRec a goo:SVIRecord ;\n          goo:representsCounty ?neighbor ;\n          goo:sviYear ?sviYear ;\n          goo:sviOverallScore ?svi .\n  FILTER NOT EXISTS {\n    ?laterRec a goo:SVIRecord ;\n              goo:representsCounty ?neighbor ;\n              goo:sviYear ?laterYear .\n    FILTER (?laterYear > ?sviYear)\n  }\n  FILTER (?svi >= 0.75)\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?neighbor ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (?numOutages > 10000)\n  FILTER (?date >= ?trackTime - \"P1D\"^^xsd:dayTimeDuration && ?date <= ?trackTime + \"P3D\"^^xsd:dayTimeDuration)\n  OPTIONAL { ?neighbor rdfs:label ?neighborLabel }\n}\nGROUP BY ?neighbor ?neighborLabel ?sviYear ?svi\nORDER BY DESC(?peakOutages)\nLIMIT 10",
+      "sparql_interpretations": [
+        {
+          "label": "Landfall county inferred from Helene track proximity",
+          "ambiguity_dimensions": [
+            "spatiotemporal"
+          ],
+          "rationale": "The landfall county and window are both derived from Helene's hurricane-status track fixes nearest Florida county centroids, since the ontology has no landfall predicate.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?neighbor ?neighborLabel ?sviYear ?svi (MAX(?numOutages) AS ?peakOutages)\nWHERE {\n  ?helene a goo:HurricaneEventRecord ;\n          rdfs:label ?heleneLabel ;\n          goo:hasTrackRecord ?track .\n  FILTER (CONTAINS(UCASE(STR(?heleneLabel)), \"HELENE\"))\n  ?track goo:recordDateTime ?trackTime ;\n         goo:lat ?trackLat ;\n         goo:lon ?trackLon ;\n         goo:status ?status .\n  FILTER (YEAR(?trackTime) = 2024 && UCASE(STR(?status)) = \"HU\")\n  ?state goo:statePostalCode \"FL\" .\n  ?landfallCounty a goo:County ;\n                  goo:locatedInState ?state ;\n                  goo:lat ?countyLat ;\n                  goo:lon ?countyLon ;\n                  goo:neighboringCounties ?neighbor .\n  FILTER (ABS(?trackLat - ?countyLat) <= 0.5 && ABS(?trackLon - ?countyLon) <= 0.5)\n  ?sviRec a goo:SVIRecord ;\n          goo:representsCounty ?neighbor ;\n          goo:sviYear ?sviYear ;\n          goo:sviOverallScore ?svi .\n  FILTER NOT EXISTS {\n    ?laterRec a goo:SVIRecord ;\n              goo:representsCounty ?neighbor ;\n              goo:sviYear ?laterYear .\n    FILTER (?laterYear > ?sviYear)\n  }\n  FILTER (?svi >= 0.75)\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?neighbor ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (?numOutages > 10000)\n  FILTER (?date >= ?trackTime - \"P1D\"^^xsd:dayTimeDuration && ?date <= ?trackTime + \"P3D\"^^xsd:dayTimeDuration)\n  OPTIONAL { ?neighbor rdfs:label ?neighborLabel }\n}\nGROUP BY ?neighbor ?neighborLabel ?sviYear ?svi\nORDER BY DESC(?peakOutages)\nLIMIT 10"
+        },
+        {
+          "label": "Landfall county fixed to Taylor County with a 26-29 September 2024 window",
+          "ambiguity_dimensions": [
+            "spatiotemporal"
+          ],
+          "rationale": "Helene came ashore in Taylor County, Florida on 26 September 2024, so the county and immediate window can be supplied directly.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?neighbor ?neighborLabel ?sviYear ?svi (MAX(?numOutages) AS ?peakOutages)\nWHERE {\n  ?taylor goo:fipsCode \"12123\" ;\n          goo:neighboringCounties ?neighbor .\n  ?sviRec a goo:SVIRecord ;\n          goo:representsCounty ?neighbor ;\n          goo:sviYear ?sviYear ;\n          goo:sviOverallScore ?svi .\n  FILTER NOT EXISTS {\n    ?laterRec a goo:SVIRecord ;\n              goo:representsCounty ?neighbor ;\n              goo:sviYear ?laterYear .\n    FILTER (?laterYear > ?sviYear)\n  }\n  FILTER (?svi >= 0.75)\n  ?rec a goo:CustomerOutageRecord ;\n       goo:representsCounty ?neighbor ;\n       goo:recordDateTime ?date ;\n       goo:numberOfOutages ?numOutages .\n  FILTER (?numOutages > 10000)\n  FILTER (?date >= \"2024-09-26T00:00:00Z\"^^xsd:dateTime && ?date < \"2024-09-30T00:00:00Z\"^^xsd:dateTime)\n  OPTIONAL { ?neighbor rdfs:label ?neighborLabel }\n}\nGROUP BY ?neighbor ?neighborLabel ?sviYear ?svi\nORDER BY DESC(?peakOutages)\nLIMIT 10"
+        }
+      ]
+    },
+    {
+      "qid": 1000041,
+      "question": "Which counties in states neighboring Florida had 2022 SVI housing-and-transportation scores of at least 0.85 and at least five flood-related storm events that same year?",
+      "template_id": "T007",
+      "template_family": "storm_event_svi_county_threshold",
+      "primary_category": "Spatial containment",
+      "spatiotemporal_axis": "spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel ?state ?housingTransportScore (COUNT(DISTINCT ?event) AS ?floodEventCount)\nWHERE {\n  ?florida goo:statePostalCode \"FL\" ;\n           goo:neighboringStates ?state .\n  ?county a goo:County ;\n          goo:locatedInState ?state .\n  ?sviRec a goo:SVIRecord ;\n          goo:representsCounty ?county ;\n          goo:sviYear 2022 ;\n          goo:sviHousingTransportationTheme ?housingTransportScore .\n  FILTER (?housingTransportScore >= 0.85)\n  ?event a goo:StormEventRecord ;\n         goo:occurredInCounty ?county ;\n         goo:stormEventType ?type ;\n         goo:eventStartTime ?eventStart .\n  FILTER (CONTAINS(UCASE(STR(?type)), \"FLOOD\"))\n  FILTER (?eventStart >= \"2022-01-01T00:00:00Z\"^^xsd:dateTime && ?eventStart < \"2023-01-01T00:00:00Z\"^^xsd:dateTime)\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nGROUP BY ?county ?countyLabel ?state ?housingTransportScore\nHAVING (COUNT(DISTINCT ?event) >= 5)\nORDER BY DESC(?floodEventCount)\nLIMIT 10",
+      "sparql_interpretations": [
+        {
+          "label": "Flood-related covers every NOAA flood event type",
+          "ambiguity_dimensions": [
+            "semantic"
+          ],
+          "rationale": "\"Flood-related\" is read broadly to include Flood, Flash Flood, Coastal Flood, and Lakeshore Flood.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel ?state ?housingTransportScore (COUNT(DISTINCT ?event) AS ?floodEventCount)\nWHERE {\n  ?florida goo:statePostalCode \"FL\" ;\n           goo:neighboringStates ?state .\n  ?county a goo:County ;\n          goo:locatedInState ?state .\n  ?sviRec a goo:SVIRecord ;\n          goo:representsCounty ?county ;\n          goo:sviYear 2022 ;\n          goo:sviHousingTransportationTheme ?housingTransportScore .\n  FILTER (?housingTransportScore >= 0.85)\n  ?event a goo:StormEventRecord ;\n         goo:occurredInCounty ?county ;\n         goo:stormEventType ?type ;\n         goo:eventStartTime ?eventStart .\n  FILTER (CONTAINS(UCASE(STR(?type)), \"FLOOD\"))\n  FILTER (?eventStart >= \"2022-01-01T00:00:00Z\"^^xsd:dateTime && ?eventStart < \"2023-01-01T00:00:00Z\"^^xsd:dateTime)\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nGROUP BY ?county ?countyLabel ?state ?housingTransportScore\nHAVING (COUNT(DISTINCT ?event) >= 5)\nORDER BY DESC(?floodEventCount)\nLIMIT 10"
+        },
+        {
+          "label": "Flood-related restricted to Flood and Flash Flood",
+          "ambiguity_dimensions": [
+            "semantic"
+          ],
+          "rationale": "A narrower reading counts only the two core inland flood types, which changes which counties clear the five-event threshold.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel ?state ?housingTransportScore (COUNT(DISTINCT ?event) AS ?floodEventCount)\nWHERE {\n  ?florida goo:statePostalCode \"FL\" ;\n           goo:neighboringStates ?state .\n  ?county a goo:County ;\n          goo:locatedInState ?state .\n  ?sviRec a goo:SVIRecord ;\n          goo:representsCounty ?county ;\n          goo:sviYear 2022 ;\n          goo:sviHousingTransportationTheme ?housingTransportScore .\n  FILTER (?housingTransportScore >= 0.85)\n  ?event a goo:StormEventRecord ;\n         goo:occurredInCounty ?county ;\n         goo:stormEventType ?type ;\n         goo:eventStartTime ?eventStart .\n  FILTER (?type IN (\"Flood\", \"Flash Flood\"))\n  FILTER (?eventStart >= \"2022-01-01T00:00:00Z\"^^xsd:dateTime && ?eventStart < \"2023-01-01T00:00:00Z\"^^xsd:dateTime)\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nGROUP BY ?county ?countyLabel ?state ?housingTransportScore\nHAVING (COUNT(DISTINCT ?event) >= 5)\nORDER BY DESC(?floodEventCount)\nLIMIT 10"
+        }
+      ]
+    },
+    {
+      "qid": 1000042,
+      "question": "For the southeastern most state's administrative divisions with the highest 2022 SVI housing-and-transportation scores, what were their SVI overall scores in 2000, 2010, and 2022, their population change from 2000 to 2022, and their 2022 poverty rates?",
+      "template_id": "T008",
+      "template_family": "longitudinal_svi_population_change",
+      "primary_category": "Spatial containment",
+      "spatiotemporal_axis": "spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel ?housingTransport2022 ?svi2000 ?svi2010 ?svi2022 ?pop2000 ?pop2022 ((?pop2022 - ?pop2000) AS ?populationChange) ?povertyRate2022\nWHERE {\n  ?state goo:statePostalCode \"FL\" .\n  ?county a goo:County ;\n          goo:locatedInState ?state .\n  ?rec2022 a goo:SVIRecord ;\n           goo:representsCounty ?county ;\n           goo:sviYear 2022 ;\n           goo:sviHousingTransportationTheme ?housingTransport2022 ;\n           goo:sviOverallScore ?svi2022 ;\n           goo:totalPopulation ?pop2022 ;\n           goo:povertyRate ?povertyRate2022 .\n  ?rec2000 a goo:SVIRecord ;\n           goo:representsCounty ?county ;\n           goo:sviYear 2000 ;\n           goo:sviOverallScore ?svi2000 ;\n           goo:totalPopulation ?pop2000 .\n  ?rec2010 a goo:SVIRecord ;\n           goo:representsCounty ?county ;\n           goo:sviYear 2010 ;\n           goo:sviOverallScore ?svi2010 .\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nORDER BY DESC(?housingTransport2022)\nLIMIT 10",
+      "sparql_interpretations": []
+    },
+    {
+      "qid": 1000043,
+      "question": "Which Gulf Coast states have the highest number of hurricane landfalls in this century, and what is each state's average county-level SVI overall score?",
+      "template_id": "T009",
+      "template_family": "hurricane_landfall_ranking_with_state_svi",
+      "primary_category": "Spatial containment",
+      "spatiotemporal_axis": "spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?state ?stateLabel ?landfallCount ?avgSVI\nWHERE {\n  {\n    SELECT ?state (COUNT(DISTINCT ?h) AS ?landfallCount)\n    WHERE {\n      ?state goo:statePostalCode ?postalCode .\n      FILTER (?postalCode IN (\"TX\", \"LA\", \"MS\", \"AL\", \"FL\"))\n      ?c a goo:County ;\n         goo:locatedInState ?state ;\n         goo:lat ?cLat ;\n         goo:lon ?cLon .\n      ?h a goo:HurricaneEventRecord ;\n         goo:hasTrackRecord ?t .\n      ?t goo:recordDateTime ?tt ;\n         goo:lat ?tLat ;\n         goo:lon ?tLon ;\n         goo:status ?st .\n      FILTER (UCASE(STR(?st)) = \"HU\")\n      FILTER (?tt >= \"2000-01-01T00:00:00Z\"^^xsd:dateTime)\n      FILTER (ABS(?tLat - ?cLat) <= 0.5 && ABS(?tLon - ?cLon) <= 0.5)\n    }\n    GROUP BY ?state\n  }\n  {\n    SELECT ?state (AVG(?svi) AS ?avgSVI)\n    WHERE {\n      ?c2 a goo:County ;\n          goo:locatedInState ?state .\n      ?sviRec a goo:SVIRecord ;\n              goo:representsCounty ?c2 ;\n              goo:sviOverallScore ?svi .\n    }\n    GROUP BY ?state\n  }\n  OPTIONAL { ?state rdfs:label ?stateLabel }\n}\nORDER BY DESC(?landfallCount)\nLIMIT 10",
+      "sparql_interpretations": [
+        {
+          "label": "Landfall requires hurricane status at the nearby track fix",
+          "ambiguity_dimensions": [
+            "semantic"
+          ],
+          "rationale": "Only track points flagged HU are counted, matching the strict sense of a hurricane landfall.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?state ?stateLabel ?landfallCount ?avgSVI\nWHERE {\n  {\n    SELECT ?state (COUNT(DISTINCT ?h) AS ?landfallCount)\n    WHERE {\n      ?state goo:statePostalCode ?postalCode .\n      FILTER (?postalCode IN (\"TX\", \"LA\", \"MS\", \"AL\", \"FL\"))\n      ?c a goo:County ;\n         goo:locatedInState ?state ;\n         goo:lat ?cLat ;\n         goo:lon ?cLon .\n      ?h a goo:HurricaneEventRecord ;\n         goo:hasTrackRecord ?t .\n      ?t goo:recordDateTime ?tt ;\n         goo:lat ?tLat ;\n         goo:lon ?tLon ;\n         goo:status ?st .\n      FILTER (UCASE(STR(?st)) = \"HU\")\n      FILTER (?tt >= \"2000-01-01T00:00:00Z\"^^xsd:dateTime)\n      FILTER (ABS(?tLat - ?cLat) <= 0.5 && ABS(?tLon - ?cLon) <= 0.5)\n    }\n    GROUP BY ?state\n  }\n  {\n    SELECT ?state (AVG(?svi) AS ?avgSVI)\n    WHERE {\n      ?c2 a goo:County ;\n          goo:locatedInState ?state .\n      ?sviRec a goo:SVIRecord ;\n              goo:representsCounty ?c2 ;\n              goo:sviOverallScore ?svi .\n    }\n    GROUP BY ?state\n  }\n  OPTIONAL { ?state rdfs:label ?stateLabel }\n}\nORDER BY DESC(?landfallCount)\nLIMIT 10"
+        },
+        {
+          "label": "Landfall counts any tropical cyclone crossing the coast",
+          "ambiguity_dimensions": [
+            "semantic"
+          ],
+          "rationale": "Dropping the status filter counts every HURDAT system that reached a Gulf Coast county this century, including storms that weakened just before the coast.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?state ?stateLabel ?landfallCount ?avgSVI\nWHERE {\n  {\n    SELECT ?state (COUNT(DISTINCT ?h) AS ?landfallCount)\n    WHERE {\n      ?state goo:statePostalCode ?postalCode .\n      FILTER (?postalCode IN (\"TX\", \"LA\", \"MS\", \"AL\", \"FL\"))\n      ?c a goo:County ;\n         goo:locatedInState ?state ;\n         goo:lat ?cLat ;\n         goo:lon ?cLon .\n      ?h a goo:HurricaneEventRecord ;\n         goo:hasTrackRecord ?t .\n      ?t goo:recordDateTime ?tt ;\n         goo:lat ?tLat ;\n         goo:lon ?tLon .\n      FILTER (?tt >= \"2000-01-01T00:00:00Z\"^^xsd:dateTime)\n      FILTER (ABS(?tLat - ?cLat) <= 0.5 && ABS(?tLon - ?cLon) <= 0.5)\n    }\n    GROUP BY ?state\n  }\n  {\n    SELECT ?state (AVG(?svi) AS ?avgSVI)\n    WHERE {\n      ?c2 a goo:County ;\n          goo:locatedInState ?state .\n      ?sviRec a goo:SVIRecord ;\n              goo:representsCounty ?c2 ;\n              goo:sviOverallScore ?svi .\n    }\n    GROUP BY ?state\n  }\n  OPTIONAL { ?state rdfs:label ?stateLabel }\n}\nORDER BY DESC(?landfallCount)\nLIMIT 10"
+        }
+      ]
+    },
+    {
+      "qid": 1000044,
+      "question": "On the day of the Joplin tornado, how many tornado records occurred in or within the general area of the Joplin county, and what were their EF ratings and death counts?",
+      "template_id": "T005",
+      "template_family": "event_window_outage_threshold",
+      "primary_category": "Spatial proximity",
+      "spatiotemporal_axis": "spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?tornado ?tornadoCounty ?fScale ?deaths ?startTime ?tornadoCount\nWHERE {\n  {\n    SELECT (COUNT(DISTINCT ?t) AS ?tornadoCount)\n    WHERE {\n      ?jasper goo:fipsCode \"29097\" .\n      ?jasper goo:neighboringCounties? ?c .\n      ?t a goo:TornadoEventRecord ;\n         goo:occurredInCounty ?c ;\n         goo:eventStartTime ?ts .\n      FILTER (?ts >= \"2011-05-22T00:00:00Z\"^^xsd:dateTime && ?ts < \"2011-05-23T00:00:00Z\"^^xsd:dateTime)\n    }\n  }\n  ?jasper goo:fipsCode \"29097\" .\n  ?jasper goo:neighboringCounties? ?tornadoCounty .\n  ?tornado a goo:TornadoEventRecord ;\n           goo:occurredInCounty ?tornadoCounty ;\n           goo:eventStartTime ?startTime .\n  FILTER (?startTime >= \"2011-05-22T00:00:00Z\"^^xsd:dateTime && ?startTime < \"2011-05-23T00:00:00Z\"^^xsd:dateTime)\n  OPTIONAL { ?tornado goo:torFScale ?fScale }\n  OPTIONAL { ?tornado goo:deathsDirect ?deaths }\n}\nORDER BY ?startTime\nLIMIT 10",
+      "sparql_interpretations": [
+        {
+          "label": "Jasper County plus its adjacent counties",
+          "ambiguity_dimensions": [
+            "spatial"
+          ],
+          "rationale": "Joplin sits in Jasper County, Missouri, and \"the general area\" is expanded through goo:neighboringCounties.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?tornado ?tornadoCounty ?fScale ?deaths ?startTime ?tornadoCount\nWHERE {\n  {\n    SELECT (COUNT(DISTINCT ?t) AS ?tornadoCount)\n    WHERE {\n      ?jasper goo:fipsCode \"29097\" .\n      ?jasper goo:neighboringCounties? ?c .\n      ?t a goo:TornadoEventRecord ;\n         goo:occurredInCounty ?c ;\n         goo:eventStartTime ?ts .\n      FILTER (?ts >= \"2011-05-22T00:00:00Z\"^^xsd:dateTime && ?ts < \"2011-05-23T00:00:00Z\"^^xsd:dateTime)\n    }\n  }\n  ?jasper goo:fipsCode \"29097\" .\n  ?jasper goo:neighboringCounties? ?tornadoCounty .\n  ?tornado a goo:TornadoEventRecord ;\n           goo:occurredInCounty ?tornadoCounty ;\n           goo:eventStartTime ?startTime .\n  FILTER (?startTime >= \"2011-05-22T00:00:00Z\"^^xsd:dateTime && ?startTime < \"2011-05-23T00:00:00Z\"^^xsd:dateTime)\n  OPTIONAL { ?tornado goo:torFScale ?fScale }\n  OPTIONAL { ?tornado goo:deathsDirect ?deaths }\n}\nORDER BY ?startTime\nLIMIT 10"
+        },
+        {
+          "label": "Jasper and Newton counties, the two the city spans",
+          "ambiguity_dimensions": [
+            "spatial"
+          ],
+          "rationale": "Joplin straddles Jasper and Newton counties and the 2011 track crossed both, so a tighter reading restricts the area to just those two.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?tornado ?tornadoCounty ?fScale ?deaths ?startTime ?tornadoCount\nWHERE {\n  {\n    SELECT (COUNT(DISTINCT ?t) AS ?tornadoCount)\n    WHERE {\n      ?c goo:fipsCode ?fips .\n      FILTER (?fips IN (\"29097\", \"29145\"))\n      ?t a goo:TornadoEventRecord ;\n         goo:occurredInCounty ?c ;\n         goo:eventStartTime ?ts .\n      FILTER (?ts >= \"2011-05-22T00:00:00Z\"^^xsd:dateTime && ?ts < \"2011-05-23T00:00:00Z\"^^xsd:dateTime)\n    }\n  }\n  ?tornadoCounty goo:fipsCode ?fipsCode .\n  FILTER (?fipsCode IN (\"29097\", \"29145\"))\n  ?tornado a goo:TornadoEventRecord ;\n           goo:occurredInCounty ?tornadoCounty ;\n           goo:eventStartTime ?startTime .\n  FILTER (?startTime >= \"2011-05-22T00:00:00Z\"^^xsd:dateTime && ?startTime < \"2011-05-23T00:00:00Z\"^^xsd:dateTime)\n  OPTIONAL { ?tornado goo:torFScale ?fScale }\n  OPTIONAL { ?tornado goo:deathsDirect ?deaths }\n}\nORDER BY ?startTime\nLIMIT 10"
+        }
+      ]
+    },
+    {
+      "qid": 1000045,
+      "question": "Which counties with high overall SVI scores had a Flood event occur after a Thunderstorm Wind event started within a few days in the same county, and what were the paired event times and SVI scores?",
+      "template_id": "T010",
+      "template_family": "event_sequence_svi_threshold",
+      "primary_category": "Event sequence",
+      "spatiotemporal_axis": "spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel ?svi ?windEvent ?windStart ?floodEvent ?floodStart\nWHERE {\n  ?sviRec a goo:SVIRecord ;\n          goo:representsCounty ?county ;\n          goo:sviOverallScore ?svi .\n  FILTER (?svi >= 0.75)\n  ?windEvent a goo:StormEventRecord ;\n             goo:occurredInCounty ?county ;\n             goo:stormEventType ?windType ;\n             goo:eventStartTime ?windStart .\n  FILTER (CONTAINS(UCASE(STR(?windType)), \"THUNDERSTORM WIND\"))\n  ?floodEvent a goo:StormEventRecord ;\n              goo:occurredInCounty ?county ;\n              goo:stormEventType ?floodType ;\n              goo:eventStartTime ?floodStart .\n  FILTER (UCASE(STR(?floodType)) = \"FLOOD\")\n  FILTER (?floodStart > ?windStart && ?floodStart <= ?windStart + \"P3D\"^^xsd:dayTimeDuration)\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nORDER BY DESC(?svi) ?windStart\nLIMIT 10",
+      "sparql_interpretations": [
+        {
+          "label": "Within a few days read as three days, high SVI at 0.75",
+          "ambiguity_dimensions": [
+            "temporal"
+          ],
+          "rationale": "\"Within a few days\" is taken as a seventy-two hour co-occurrence window with the conventional upper-quartile SVI cut.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel ?svi ?windEvent ?windStart ?floodEvent ?floodStart\nWHERE {\n  ?sviRec a goo:SVIRecord ;\n          goo:representsCounty ?county ;\n          goo:sviOverallScore ?svi .\n  FILTER (?svi >= 0.75)\n  ?windEvent a goo:StormEventRecord ;\n             goo:occurredInCounty ?county ;\n             goo:stormEventType ?windType ;\n             goo:eventStartTime ?windStart .\n  FILTER (CONTAINS(UCASE(STR(?windType)), \"THUNDERSTORM WIND\"))\n  ?floodEvent a goo:StormEventRecord ;\n              goo:occurredInCounty ?county ;\n              goo:stormEventType ?floodType ;\n              goo:eventStartTime ?floodStart .\n  FILTER (UCASE(STR(?floodType)) = \"FLOOD\")\n  FILTER (?floodStart > ?windStart && ?floodStart <= ?windStart + \"P3D\"^^xsd:dayTimeDuration)\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nORDER BY DESC(?svi) ?windStart\nLIMIT 10"
+        },
+        {
+          "label": "Within a few days read as seven days, high SVI at 0.90",
+          "ambiguity_dimensions": [
+            "temporal",
+            "semantic"
+          ],
+          "rationale": "A week-long window with a top-decile vulnerability cut is an equally defensible reading and yields a materially different set of paired events.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel ?svi ?windEvent ?windStart ?floodEvent ?floodStart\nWHERE {\n  ?sviRec a goo:SVIRecord ;\n          goo:representsCounty ?county ;\n          goo:sviOverallScore ?svi .\n  FILTER (?svi >= 0.90)\n  ?windEvent a goo:StormEventRecord ;\n             goo:occurredInCounty ?county ;\n             goo:stormEventType ?windType ;\n             goo:eventStartTime ?windStart .\n  FILTER (CONTAINS(UCASE(STR(?windType)), \"THUNDERSTORM WIND\"))\n  ?floodEvent a goo:StormEventRecord ;\n              goo:occurredInCounty ?county ;\n              goo:stormEventType ?floodType ;\n              goo:eventStartTime ?floodStart .\n  FILTER (UCASE(STR(?floodType)) = \"FLOOD\")\n  FILTER (?floodStart > ?windStart && ?floodStart <= ?windStart + \"P7D\"^^xsd:dayTimeDuration)\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nORDER BY DESC(?svi) ?windStart\nLIMIT 10"
+        }
+      ]
+    },
+    {
+      "qid": 1000046,
+      "question": "Which counties with high housing and transportation SVI theme scores had a Flash Flood event occur after a Hail event started within about half a day in the same county, and what were the paired event times and SVI theme scores?",
+      "template_id": "T010",
+      "template_family": "event_sequence_svi_threshold",
+      "primary_category": "Event sequence",
+      "spatiotemporal_axis": "spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel ?housingTransportScore ?hailEvent ?hailStart ?flashFloodEvent ?flashFloodStart\nWHERE {\n  ?sviRec a goo:SVIRecord ;\n          goo:representsCounty ?county ;\n          goo:sviHousingTransportationTheme ?housingTransportScore .\n  FILTER (?housingTransportScore >= 0.75)\n  ?hailEvent a goo:StormEventRecord ;\n             goo:occurredInCounty ?county ;\n             goo:stormEventType ?hailType ;\n             goo:eventStartTime ?hailStart .\n  FILTER (UCASE(STR(?hailType)) = \"HAIL\")\n  ?flashFloodEvent a goo:StormEventRecord ;\n                   goo:occurredInCounty ?county ;\n                   goo:stormEventType ?flashFloodType ;\n                   goo:eventStartTime ?flashFloodStart .\n  FILTER (UCASE(STR(?flashFloodType)) = \"FLASH FLOOD\")\n  FILTER (?flashFloodStart > ?hailStart && ?flashFloodStart <= ?hailStart + \"PT12H\"^^xsd:dayTimeDuration)\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nORDER BY DESC(?housingTransportScore) ?hailStart\nLIMIT 10",
+      "sparql_interpretations": [
+        {
+          "label": "About half a day read as twelve hours",
+          "ambiguity_dimensions": [
+            "temporal"
+          ],
+          "rationale": "\"About half a day\" is applied literally as a twelve-hour lag between the hail onset and the flash flood onset.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel ?housingTransportScore ?hailEvent ?hailStart ?flashFloodEvent ?flashFloodStart\nWHERE {\n  ?sviRec a goo:SVIRecord ;\n          goo:representsCounty ?county ;\n          goo:sviHousingTransportationTheme ?housingTransportScore .\n  FILTER (?housingTransportScore >= 0.75)\n  ?hailEvent a goo:StormEventRecord ;\n             goo:occurredInCounty ?county ;\n             goo:stormEventType ?hailType ;\n             goo:eventStartTime ?hailStart .\n  FILTER (UCASE(STR(?hailType)) = \"HAIL\")\n  ?flashFloodEvent a goo:StormEventRecord ;\n                   goo:occurredInCounty ?county ;\n                   goo:stormEventType ?flashFloodType ;\n                   goo:eventStartTime ?flashFloodStart .\n  FILTER (UCASE(STR(?flashFloodType)) = \"FLASH FLOOD\")\n  FILTER (?flashFloodStart > ?hailStart && ?flashFloodStart <= ?hailStart + \"PT12H\"^^xsd:dayTimeDuration)\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nORDER BY DESC(?housingTransportScore) ?hailStart\nLIMIT 10"
+        },
+        {
+          "label": "About half a day widened to eighteen hours",
+          "ambiguity_dimensions": [
+            "temporal"
+          ],
+          "rationale": "The hedge \"about\" admits a tolerance band, and widening the lag to eighteen hours brings in additional convective-to-flooding pairs.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel ?housingTransportScore ?hailEvent ?hailStart ?flashFloodEvent ?flashFloodStart\nWHERE {\n  ?sviRec a goo:SVIRecord ;\n          goo:representsCounty ?county ;\n          goo:sviHousingTransportationTheme ?housingTransportScore .\n  FILTER (?housingTransportScore >= 0.75)\n  ?hailEvent a goo:StormEventRecord ;\n             goo:occurredInCounty ?county ;\n             goo:stormEventType ?hailType ;\n             goo:eventStartTime ?hailStart .\n  FILTER (UCASE(STR(?hailType)) = \"HAIL\")\n  ?flashFloodEvent a goo:StormEventRecord ;\n                   goo:occurredInCounty ?county ;\n                   goo:stormEventType ?flashFloodType ;\n                   goo:eventStartTime ?flashFloodStart .\n  FILTER (UCASE(STR(?flashFloodType)) = \"FLASH FLOOD\")\n  FILTER (?flashFloodStart > ?hailStart && ?flashFloodStart <= ?hailStart + \"PT18H\"^^xsd:dayTimeDuration)\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nORDER BY DESC(?housingTransportScore) ?hailStart\nLIMIT 10"
+        }
+      ]
+    },
+    {
+      "qid": 1000047,
+      "question": "Which counties in the hurricane-prone state had high socioeconomic vulnerability in a recent year and a dozen or so wind-related storm events recorded that same year?",
+      "template_id": "T007",
+      "template_family": "storm_event_svi_county_threshold",
+      "primary_category": "Spatiotemporal co-occurrence",
+      "spatiotemporal_axis": "spatiotemporal",
+      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel ?sviYear ?socioeconomicScore (COUNT(DISTINCT ?event) AS ?windEventCount)\nWHERE {\n  ?state goo:statePostalCode \"FL\" .\n  ?county a goo:County ;\n          goo:locatedInState ?state .\n  ?sviRec a goo:SVIRecord ;\n          goo:representsCounty ?county ;\n          goo:sviYear ?sviYear ;\n          goo:sviSocioeconomicTheme ?socioeconomicScore .\n  FILTER (?sviYear = 2022 && ?socioeconomicScore >= 0.75)\n  ?event a goo:StormEventRecord ;\n         goo:occurredInCounty ?county ;\n         goo:stormEventType ?type ;\n         goo:eventStartTime ?eventStart .\n  FILTER (CONTAINS(UCASE(STR(?type)), \"WIND\"))\n  FILTER (?eventStart >= \"2022-01-01T00:00:00Z\"^^xsd:dateTime && ?eventStart < \"2023-01-01T00:00:00Z\"^^xsd:dateTime)\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nGROUP BY ?county ?countyLabel ?sviYear ?socioeconomicScore\nHAVING (COUNT(DISTINCT ?event) >= 12)\nORDER BY DESC(?windEventCount)\nLIMIT 10",
+      "sparql_interpretations": [
+        {
+          "label": "Recent year 2022 with at least a dozen wind events",
+          "ambiguity_dimensions": [
+            "temporal",
+            "semantic"
+          ],
+          "rationale": "The most recent SVI vintage is used and \"a dozen or so\" is read as a floor of twelve wind-related events.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel ?sviYear ?socioeconomicScore (COUNT(DISTINCT ?event) AS ?windEventCount)\nWHERE {\n  ?state goo:statePostalCode \"FL\" .\n  ?county a goo:County ;\n          goo:locatedInState ?state .\n  ?sviRec a goo:SVIRecord ;\n          goo:representsCounty ?county ;\n          goo:sviYear ?sviYear ;\n          goo:sviSocioeconomicTheme ?socioeconomicScore .\n  FILTER (?sviYear = 2022 && ?socioeconomicScore >= 0.75)\n  ?event a goo:StormEventRecord ;\n         goo:occurredInCounty ?county ;\n         goo:stormEventType ?type ;\n         goo:eventStartTime ?eventStart .\n  FILTER (CONTAINS(UCASE(STR(?type)), \"WIND\"))\n  FILTER (?eventStart >= \"2022-01-01T00:00:00Z\"^^xsd:dateTime && ?eventStart < \"2023-01-01T00:00:00Z\"^^xsd:dateTime)\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nGROUP BY ?county ?countyLabel ?sviYear ?socioeconomicScore\nHAVING (COUNT(DISTINCT ?event) >= 12)\nORDER BY DESC(?windEventCount)\nLIMIT 10"
+        },
+        {
+          "label": "Latest available SVI year with roughly ten to fifteen wind events",
+          "ambiguity_dimensions": [
+            "temporal",
+            "semantic"
+          ],
+          "rationale": "\"A recent year\" can be resolved dynamically to whatever SVI vintage is latest per county, and \"a dozen or so\" as an approximate band rather than a floor.",
+          "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?county ?countyLabel ?sviYear ?socioeconomicScore (COUNT(DISTINCT ?event) AS ?windEventCount)\nWHERE {\n  ?state goo:statePostalCode \"FL\" .\n  ?county a goo:County ;\n          goo:locatedInState ?state .\n  ?sviRec a goo:SVIRecord ;\n          goo:representsCounty ?county ;\n          goo:sviYear ?sviYear ;\n          goo:sviSocioeconomicTheme ?socioeconomicScore .\n  FILTER NOT EXISTS {\n    ?laterRec a goo:SVIRecord ;\n              goo:representsCounty ?county ;\n              goo:sviYear ?laterYear .\n    FILTER (?laterYear > ?sviYear)\n  }\n  FILTER (?socioeconomicScore >= 0.75)\n  ?event a goo:StormEventRecord ;\n         goo:occurredInCounty ?county ;\n         goo:stormEventType ?type ;\n         goo:eventStartTime ?eventStart .\n  FILTER (CONTAINS(UCASE(STR(?type)), \"WIND\"))\n  FILTER (YEAR(?eventStart) = ?sviYear)\n  OPTIONAL { ?county rdfs:label ?countyLabel }\n}\nGROUP BY ?county ?countyLabel ?sviYear ?socioeconomicScore\nHAVING (COUNT(DISTINCT ?event) >= 10 && COUNT(DISTINCT ?event) <= 15)\nORDER BY DESC(?windEventCount)\nLIMIT 10"
+        }
+      ]
+    }
+  ]
+}

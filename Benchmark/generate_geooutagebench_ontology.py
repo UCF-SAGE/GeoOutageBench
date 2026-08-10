@@ -16,11 +16,11 @@ DEFAULT_ALLOWED = BENCHMARK_DIR / "task1_allowed.txt"
 DEFAULT_BENCHMARK = BENCHMARK_DIR / "geooutagebench_questions.json"
 DEFAULT_OUTPUT = BENCHMARK_DIR.parent / "GeoOutageOnto_GeoOutageBench.ttl"
 
-GOO = Namespace("https://ucf-henat.github.io/GeoOutageOnto/#")
+GOO = Namespace("https://purl.archive.org/geooutageonto/#")
 MDS = Namespace("https://cwrusdle.bitbucket.io/mds/")
 GEOSPARQL = Namespace("http://www.opengis.net/ont/geosparql#")
 GEO = Namespace("http://www.w3.org/2003/01/geo/wgs84_pos#")
-PROFILE = URIRef("https://ucf-henat.github.io/GeoOutageOnto/geooutagebench-profile")
+PROFILE = URIRef("https://purl.archive.org/geooutageonto/geooutagebench-profile")
 GOO_QNAME_PATTERN = re.compile(r"\bgoo:([A-Za-z_][\w-]*)")
 SCHEMA_TYPES = {OWL.Class, OWL.ObjectProperty, OWL.DatatypeProperty}
 
@@ -104,7 +104,7 @@ def generate_subset(source_path: Path, allowed_path: Path, benchmark_path: Path)
 
     subset.add((PROFILE, RDF.type, OWL.Ontology))
     subset.add((PROFILE, RDFS.label, Literal("GeoOutageOnto GeoOutageBench Profile", lang="en")))
-    subset.add((PROFILE, DCTERMS.creator, Literal("UCF HENAT & CWRU SDLE Research Center")))
+    subset.add((PROFILE, DCTERMS.creator, Literal("UCF SAGE & CWRU SDLE Research Center")))
     subset.add(
         (
             PROFILE,

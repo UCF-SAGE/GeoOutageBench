@@ -67,7 +67,7 @@ SPARQL style requirements:
 - Do not leave placeholders such as <TODO>, ?unknown, or UNKNOWN_PROPERTY.
 
 Allowed prefixes:
-PREFIX goo:        <https://ucf-henat.github.io/GeoOutageOnto/#>
+PREFIX goo:        <https://purl.archive.org/geooutageonto/#>
 PREFIX gokg:       <http://example.org/resource#>
 PREFIX geosparql: <http://www.opengis.net/ont/geosparql#>
 PREFIX geof:       <http://www.opengis.net/def/function/geosparql/>

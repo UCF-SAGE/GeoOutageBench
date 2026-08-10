@@ -75,6 +75,9 @@ ANSWER_PAIR_SELECTION_KEYS = [
 # GraphDB/SPARQL JSON returns full IRIs. These prefixes align endpoint output
 # with the compact qnames used in the benchmark answer JSON.
 IRI_PREFIXES = {
+    "https://purl.archive.org/geooutageonto/#": "goo:",
+    # Pre-PURL namespace, kept so archived predictions in eval_outputs/ and
+    # older KG dumps still fold to goo: qnames.
     "https://ucf-henat.github.io/GeoOutageOnto/#": "goo:",
     "http://example.org/resource#": "gokg:",
     "http://www.w3.org/2001/XMLSchema#": "xsd:",

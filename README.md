@@ -497,13 +497,13 @@ questions, include multiple interpretations:
 {
   "qid": 1000000,
   "question": "Which counties have the highest number of customer outages reported at one time?",
-  "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nSELECT ...",
+  "sparql_query": "PREFIX goo: <https://purl.archive.org/geooutageonto/#>\nSELECT ...",
   "sparql_interpretations": [
     {
       "label": "Default interpretation",
       "ambiguity_dimensions": ["spatial"],
       "rationale": "Ranks outage records by represented county.",
-      "sparql_query": "PREFIX goo: <https://ucf-henat.github.io/GeoOutageOnto/#>\nSELECT ..."
+      "sparql_query": "PREFIX goo: <https://purl.archive.org/geooutageonto/#>\nSELECT ..."
     }
   ]
 }
