@@ -100,7 +100,7 @@ LFS.
 
 ```bash
 git lfs install
-git clone https://github.com/UCF-HENAT/GeoOutageBench.git
+git clone https://github.com/UCF-SAGE/GeoOutageBench.git
 cd GeoOutageBench
 git lfs pull
 ```
